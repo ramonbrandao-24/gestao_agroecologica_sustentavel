@@ -6,11 +6,17 @@ import model.Terreno;
 import model.SubZonaPlantio;
 import model.plantas.Cultura;
 
+/**
+ * Representa a Zona de Sistema Agroflorestal / Pomar Multiestrato (Índice 1).
+ * Gerencia a pré-seleção rigorosa de árvores, frutíferas e lavouras (validando clima,
+ * tipo de solo e porte mínimo do terreno) e divide a área em talhões (SubZonaPlantio).
+ */
 public class ZonaSAF extends ZonaAgroecologica{
     ArrayList<Cultura> culturasPermitidasEmSAF = new ArrayList<>(); // Plantas aprovadas na Etapa 1.
-    ArrayList<Cultura> culturasSelecionadaEmSAF = new ArrayList<>(); // Plantas aprovadas na Etapa 2.
-    ArrayList<SubZonaPlantio> subZonasSAF = new ArrayList<>();
+    ArrayList<Cultura> culturasSelecionadaEmSAF = new ArrayList<>(); // Espécies escolhidas pelo produtor
+    ArrayList<SubZonaPlantio> subZonasSAF = new ArrayList<>(); // Talhões agroflorestais criados
     
+    /** Construtor da Zona de SAF inicializando título, explicação educativa e índice 1 no Terreno. */
     public ZonaSAF(Terreno terreno){
         super(
             terreno,
@@ -22,6 +28,9 @@ public class ZonaSAF extends ZonaAgroecologica{
         );
     }
 
+    /**
+     * Filtra o catálogo do SAF validando clima, tipo de solo original do terreno,
+     * área mínima exigida e bloqueio de árvores grandes em terrenos muito pequenos (<= 20 m²). */
     public ArrayList<Cultura> filtrarPreSelecao(){
         culturasPermitidasEmSAF.clear();
 
@@ -33,6 +42,7 @@ public class ZonaSAF extends ZonaAgroecologica{
         return culturasPermitidasEmSAF;
     }
 
+    /** Adiciona uma espécie da lista permitida na seleção pessoal do produtor, validando o índice e impedindo duplicidades. */
     public  ArrayList<Cultura> filtragemPorUsuario(int indiceCulturaSelecionada){
         if (indiceCulturaSelecionada < 0 || indiceCulturaSelecionada >= culturasPermitidasEmSAF.size()) {
             return culturasSelecionadaEmSAF; // Índice inválido, retorna a lista sem alterações
@@ -50,6 +60,9 @@ public class ZonaSAF extends ZonaAgroecologica{
         return culturasSelecionadaEmSAF;
     }
 
+    /**
+     * Cria um novo talhão agroflorestal (SubZonaPlantio) para uma cultura selecionada,
+     * validando área mínima da espécie e a trava máxima de 100% do SAF. */
 	public ArrayList<SubZonaPlantio> adicionarSubZonaEmSAF(int indiceCulturaSelecionada, double percentualSubZona){
         if (indiceCulturaSelecionada < 0 || indiceCulturaSelecionada >= culturasSelecionadaEmSAF.size()) {
             return subZonasSAF; // Índice inválido, retorna a lista sem alterações
@@ -57,9 +70,7 @@ public class ZonaSAF extends ZonaAgroecologica{
 
         Cultura cultura = culturasSelecionadaEmSAF.get(indiceCulturaSelecionada);
         if (cultura.getAreaMinimaExigidaPorPlantaM2() <= ((percentualSubZona / 100) * super.getTamanhoZonaM2())){
-            if (getPercentualTotalAlocadoSAF() + percentualSubZona > 100){
-                // Passa de 100%
-            } else{
+            if (getPercentualTotalAlocadoSAF() + percentualSubZona <= 100){
                 subZonasSAF.add(
                     new SubZonaPlantio(
                         cultura,
@@ -68,18 +79,17 @@ public class ZonaSAF extends ZonaAgroecologica{
                     )
                 );
             }
-        } else{
-            // O percentual dessa subZona não é o suficiente para a cultura.getnomePlanta;
         }
         return subZonasSAF;
     }
 
+    /**
+     * Atualiza o percentual de um talhão existente no SAF, recalculando área e capacidade
+     * de plantas sem ultrapassar os 100% da zona. */
     public void editarSubZonaSAF(int indiceCulturaSelecionada, double novoPercentualSubZona){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasSAF.size()){
             SubZonaPlantio subZonaAlvo = subZonasSAF.get(indiceCulturaSelecionada);
-            if (getPercentualTotalAlocadoSAF() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() > 100){
-                // Passa de 100%
-            } else {
+            if (getPercentualTotalAlocadoSAF() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
                 subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
             }
         } else {
@@ -87,6 +97,7 @@ public class ZonaSAF extends ZonaAgroecologica{
         }
     }
 
+    /** Remove um talhão do SAF pelo índice, liberando seu percentual novamente. */
     public void removerSubZonaSAF(int indiceCulturaSelecionada){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasSAF.size()){
             subZonasSAF.remove(indiceCulturaSelecionada);
@@ -95,7 +106,7 @@ public class ZonaSAF extends ZonaAgroecologica{
         }
     }
 	
-    // • getPercentualTotalAlocadoSAF()
+    /** Soma os percentuais de todos os talhões já alocados no SAF. */
     public double getPercentualTotalAlocadoSAF(){
         double percentualTotalAlocado = 0;
 
@@ -105,6 +116,7 @@ public class ZonaSAF extends ZonaAgroecologica{
         return percentualTotalAlocado;
     }
 
+    /** Calcula o percentual real da área do SAF efetivamente ocupada pelas culturas principais. */
     public double getPercentualTotalOcupadoSAF(){
         double percentualTotalOcupado = 0;
         
@@ -115,13 +127,16 @@ public class ZonaSAF extends ZonaAgroecologica{
         return (percentualTotalOcupado / super.getTamanhoZonaM2()) * 100;
     }
     
+    /** Verifica se exatamente 100% da área do SAF já foi dividida em talhões. */
     public boolean isZonaTotalmentePreenchida(){
         if (getPercentualTotalAlocadoSAF() == 100){
             return true;
         }
         return false; // Pode ser falso por ser menor que 100 ou por ser maior
     }
-    // Guarda a lista de SubZonaPlantio destinadas às árvores, frutíferas e roça consorciada.
-    // Consórcio de árvores frutíferas, madeireiras e lavouras (banana, mandioca, milho, feijão).
-    // É o coração sustentável da propriedade: produz a médio/longo prazo, protege o solo do sol e gera matéria orgânica através das podas.
+    
+    // -------------------  GETTERS  -------------------
+    public ArrayList<Cultura> getCulturasPermitidasEmSAF() { return culturasPermitidasEmSAF; }
+    public ArrayList<Cultura> getCulturasSelecionadaEmSAF() { return culturasSelecionadaEmSAF; }
+    public ArrayList<SubZonaPlantio> getSubZonasSAF() { return subZonasSAF; }
 }

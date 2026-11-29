@@ -28,6 +28,14 @@ public abstract class ZonaAgroecologica {
         return (tamanhoTerreno / 100.0) * percentual;
     }
 
+    /**
+     * Sincroniza o percentual e a área em m² da zona caso o produtor tenha editado
+     * a divisão no objeto Terreno após a criação inicial da zona.*/
+    public void sincronizarComTerreno(int indice) {
+        this.tamanhoZonaPercentual = terreno.getListaPercentualZonas().get(indice);
+        this.tamanhoZonaM2 = calcularAreaEmM2(tamanhoZonaPercentual, terreno.getTamanhoTerreno());
+    }
+
     // -------------------  TÍTULO DA ZONA  -------------------
     // Retorna o nome oficial da zona agroecológica
     public String getTituloZona() {
@@ -55,7 +63,14 @@ public abstract class ZonaAgroecologica {
     // -------------------  EXIBIÇÃO FORMATADA  -------------------
     // Formata o resumo da zona com numeração, percentual, área em m² e descrição educativa
     public String toString(int indice){
-        return (indice + 1) + ". " + tituloZona + " - " + tamanhoZonaPercentual + "% (" + tamanhoZonaM2 + "m²)\n" + descricaoZona;
         // 1. Horta Biointensiva e Medicinal - 20% (65m²)          // Exemplo //
+        return (indice + 1) + ". " + tituloZona + " - " + tamanhoZonaPercentual + "% (" + tamanhoZonaM2 + "m²)\n" + descricaoZona;
+    }
+
+    /** Sobrescrita padrão do toString() exibindo o título, percentual e área real da zona.*/
+    @Override
+    public String toString(){
+        // Horta Biointensiva e Medicinal - 20% (65m²)          // Exemplo //
+        return tituloZona + " - " + tamanhoZonaPercentual + "% (" + tamanhoZonaM2 + "m²)\n" + descricaoZona;
     }
 }

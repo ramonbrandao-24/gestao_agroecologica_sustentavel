@@ -5,7 +5,7 @@ public class Suino extends EspecieAnimal {
     // Define os parâmetros técnicos para suínos (mínimo de 40 m² | máx. 1 animal a cada 20,0 m²)
     public Suino() {
         super(
-            "Suinos",
+            "Suínos",
             40.0,
             20.0,
             false,

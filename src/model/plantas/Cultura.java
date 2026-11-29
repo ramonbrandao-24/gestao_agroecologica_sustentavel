@@ -5,7 +5,13 @@ import java.util.Arrays;
 import java.util.List;
 import model.Terreno;
 
-public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cultura que possa ser mapeado em ArrayList do tipo Cultura
+/**
+ * Representa uma espécie vegetal (hortaliça, grão, raiz ou árvore frutífera/madeireira).
+ * Encapsula os requisitos edafoclimáticos (clima, solo, área mínima), regras de
+ * polinização cruzada, guia técnico de espaçamento/manejo e relações de
+ * consorciação (plantas amigas) e alelopatia (plantas inimigas).
+ */
+public class Cultura {
     private String nomePlanta;
     private double tamanhoMinimoPorPlantaM2;
     private boolean isAutofertil;
@@ -17,6 +23,7 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
     private ArrayList<String> plantasAmigas = new ArrayList<>();
     private ArrayList<String> plantasInimigas = new ArrayList<>();
 
+    /** Constrói uma nova Cultura preenchendo seus parâmetros técnicos e listas de compatibilidade.*/
     public Cultura(
         String nomePlanta,
         double tamanhoMinimoPorPlantaM2,
@@ -28,18 +35,23 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
         List<String> amigas,
         List<String> inimigas
     ){
-        this.nomePlanta = nomePlanta;
-        this.tamanhoMinimoPorPlantaM2 = tamanhoMinimoPorPlantaM2;
-        this.isAutofertil = isAutofertil;
-        this.avisoPrePlantio = avisoPrePlantio;
-        this.guiaManejo = guiaManejo;
+        setNomePlanta(nomePlanta);
+        setTamanhoMinimoPorPlantaM2(tamanhoMinimoPorPlantaM2);
+        setAutofertil(isAutofertil);
+        setAvisoPrePlantio(avisoPrePlantio);
+        setGuiaManejo(guiaManejo);
 
         if (climas != null) this.climasCompativeis.addAll(climas);
         if (solos != null) this.solosCompativeis.addAll(solos);
         if (amigas != null) this.plantasAmigas.addAll(amigas);
         if (inimigas != null) this.plantasInimigas.addAll(inimigas);
-        }
+    }
 
+    /**
+     * Calcula a área mínima necessária para iniciar o cultivo da espécie.
+     * Espécies não autoférteis (isAutofertil == false) exigem o dobro da área individual
+     * para comportar pelo menos 2 plantas e garantir a polinização cruzada.
+     */
     public double getAreaMinimaExigidaPorPlantaM2(){
         if(this.isAutofertil){
             return this.tamanhoMinimoPorPlantaM2;
@@ -47,12 +59,19 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
         return this.tamanhoMinimoPorPlantaM2 * 2;
     }
 
+    /**
+     * Calcula a lotação máxima de plantas suportada pela área da sub-zona,
+     * respeitando o espaçamento técnico individual da espécie.
+     */
     public int calcularCapacidadeMaxima(double areaM2){
         if (areaM2 < getAreaMinimaExigidaPorPlantaM2()) return 0;
         return (int) (areaM2 / tamanhoMinimoPorPlantaM2);
     }
     
-    // Filtra espaço mínimo, porte "GRANDE" em Jardim (<= 20m²), clima e (apenas se validarSolo == true) tipo de solo.
+    /**
+     * Pré-seleção para Horta Biointensiva: filtra por área mínima e compatibilidade climática.
+     * Ignora o tipo de solo original do terreno, pois canteiros de horta recebem preparo
+     * intensivo com composto orgânico e irrigação controlada. */
     public boolean isPassaNaPreSelecao(String clima, double tamanhoHortaEmM2){
         try {
             if (tamanhoHortaEmM2 < getAreaMinimaExigidaPorPlantaM2()) {
@@ -68,7 +87,16 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
         }
     }
 
+    /**
+     * Sobrecarga — Pré-seleção para Sistema Agroflorestal (SAF): além do clima e área mínima,
+     * valida rigorosamente o tipo de solo (pois árvores e lavouras dependem das condições
+     * naturais do terreno) e bloqueia árvores de porte médio/grande (>= 12 m²) em espaços
+     * muito reduzidos (<= 20 m²). */
     public boolean isPassaNaPreSelecao(String clima, String solo, double tamanhoSAFEmM2){
+        if (tamanhoSAFEmM2 <= 20.0 && this.tamanhoMinimoPorPlantaM2 >= 12.0) {
+            return false;
+        }
+
         if (tamanhoSAFEmM2 < getAreaMinimaExigidaPorPlantaM2()){
             return false;
         }
@@ -83,14 +111,15 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
         return true;
     }
     
-    // temConflitoCom(Cultura outra): Verifica se há incompatibilidade/alelopatia entre duas culturas.
+    /**
+     * Verifica de forma bidirecional se existe incompatibilidade biológica (alelopatia
+     * ou compartilhamento de pragas/doenças) entre esta cultura e outra espécie. */
     public boolean temConflito(Cultura outraCultura){
         if (outraCultura == null) return false;
 
         // Verifica nas duas listas (se A é inimiga de B, ou se B é inimiga de A)
         boolean plantaInimiga = this.plantasInimigas.contains(outraCultura.getNomePlanta());
         boolean plantaAtualInimiga = outraCultura.getPlantasInimigas().contains(this.nomePlanta);
-
         return plantaInimiga || plantaAtualInimiga;
     }
 
@@ -163,7 +192,7 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
                 "Espaçamento 1,0m x 0,50m. Fazer tutoramento (estacas/fitilho) e desbrota lateral semanal. Ideal para Consumo Familiar e Venda Regular.",
                 Arrays.asList(Terreno.TROPICAL_ALTITUDE, Terreno.SUBTROPICAL, Terreno.TROPICAL, Terreno.TROPICAL_ATLANTICO, Terreno.SEMIARIDO),
                 List.of(),
-                Arrays.asList("Cebolinha", "Coentro (Cheiro-verde)", "Cenoura", "Couve"),
+                Arrays.asList("Cebolinha", "Coentro", "Cenoura", "Couve"),
                 Arrays.asList("Batata-Inglesa", "Milho", "Pepino", "Pimentão")
             )
         );
@@ -177,7 +206,7 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
                 "Espaçamento 0,80m x 0,50m. Alta durabilidade; excelente para Consumo Familiar, Venda Regular e conservas/desidratação na Entressafra.",
                 Arrays.asList(Terreno.EQUATORIAL, Terreno.SEMIARIDO, Terreno.TROPICAL, Terreno.TROPICAL_ATLANTICO),
                 List.of(),
-                Arrays.asList("Coentro (Cheiro-verde)", "Cebolinha", "Cenoura", "Alface"),
+                Arrays.asList("Coentro", "Cebolinha", "Cenoura", "Alface"),
                 Arrays.asList("Feijão", "Fava", "Tomate", "Batata-Inglesa")
             )
         );
@@ -191,7 +220,7 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
                 "Espaçamento 0,80m x 0,50m. Fazer tutoramento leve para evitar quebra dos galhos. Ideal para Consumo Familiar e Venda Regular.",
                 Arrays.asList(Terreno.EQUATORIAL, Terreno.SEMIARIDO, Terreno.TROPICAL, Terreno.TROPICAL_ATLANTICO),
                 List.of(),
-                Arrays.asList("Coentro (Cheiro-verde)", "Cebolinha", "Cenoura", "Alface"),
+                Arrays.asList("Coentro", "Cebolinha", "Cenoura", "Alface"),
                 Arrays.asList("Feijão", "Fava", "Tomate", "Batata-Inglesa")
             )
         );
@@ -289,7 +318,7 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
                 "Espaçamento 0,20m x 0,15m. Ideal para Consumo Familiar e Venda Regular; ramas verdes alimentam Aves e Suínos.",
                 Arrays.asList(Terreno.TROPICAL_ALTITUDE, Terreno.SUBTROPICAL, Terreno.TROPICAL_ATLANTICO),
                 List.of(),
-                Arrays.asList("Alface", "Tomate", "Cebolinha", "Coentro (Cheiro-verde)", "Couve"),
+                Arrays.asList("Alface", "Tomate", "Cebolinha", "Coentro", "Couve"),
                 Arrays.asList("Salsa")
             )
         );
@@ -708,11 +737,88 @@ public class Cultura { // Montamos as estruturas para criar um objeto Planta/Cul
         return saf;
     }
 
-    public String getNomePlanta() { return nomePlanta; }
-    public double getTamanhoMinimoPorPlantaM2() { return tamanhoMinimoPorPlantaM2; }
-    public boolean isAutofertil() { return isAutofertil; }
-    public String getAvisoPrePlantio() { return avisoPrePlantio; }
-    public String getGuiaManejo() { return guiaManejo; }
-    public ArrayList<String> getPlantasAmigas() { return plantasAmigas; }
-    public ArrayList<String> getPlantasInimigas() { return plantasInimigas; }
+    
+    // -------------------  GETTERS E SETTERS DE CULTURA  -------------------
+    
+    // -------------------  NOME DA PLANTA  -------------------
+    /** Mostra o nome popular da cultura. */
+    public String getNomePlanta() {
+        return this.nomePlanta;
+    }
+    
+    /** Edita o nome popular da cultura, impedindo textos nulos ou em branco. */
+    public void setNomePlanta(String nomePlanta) {
+        if (nomePlanta != null && !nomePlanta.isBlank()) {
+            this.nomePlanta = nomePlanta.trim();
+        }
+    }
+    
+    // -------------------  ESPAÇAMENTO INDIVIDUAL (M²)  -------------------
+    /** Mostra a área individual ocupada por uma única planta (m²). */
+    public double getTamanhoMinimoPorPlantaM2() {
+        return this.tamanhoMinimoPorPlantaM2;
+    }
+    
+    /** Define a área individual da planta, exigindo um valor estritamente positivo (> 0). */
+    public void setTamanhoMinimoPorPlantaM2(double tamanhoMinimoPorPlantaM2) {
+        if (tamanhoMinimoPorPlantaM2 > 0) {
+            this.tamanhoMinimoPorPlantaM2 = tamanhoMinimoPorPlantaM2;
+        }
+    }
+    
+    // -------------------  POLINIZAÇÃO (AUTOFÉRTIL)  -------------------
+    /** Indica se a espécie produz frutos sozinha (true) ou exige polinização cruzada (false). */
+    public boolean isAutofertil() {
+        return this.isAutofertil;
+    }
+    
+    /** Define o comportamento reprodutivo da espécie para cálculo de área mínima. */
+    public void setAutofertil(boolean isAutofertil) {
+        this.isAutofertil = isAutofertil;
+    }
+    
+    // -------------------  AVISO DE PRÉ-PLANTIO  -------------------
+    /** Mostra alertas obrigatórios ou cuidados especiais antes do plantio. */
+    public String getAvisoPrePlantio() {
+        return this.avisoPrePlantio;
+    }
+    
+    /** Define o aviso técnico de pré-plantio (aceita vazio caso não haja restrições). */
+    public void setAvisoPrePlantio(String avisoPrePlantio) {
+        this.avisoPrePlantio = (avisoPrePlantio != null) ? avisoPrePlantio.trim() : "";
+    }
+    
+    // -------------------  GUIA DE MANEJO E ESPAÇAMENTO  -------------------
+    /** Mostra as instruções práticas de espaçamento, poda e colheita. */
+    public String getGuiaManejo() {
+        return this.guiaManejo;
+    }
+    
+    /** Define o guia técnico de manejo da espécie, impedindo textos nulos ou em branco. */
+    public void setGuiaManejo(String guiaManejo) {
+        if (guiaManejo != null && !guiaManejo.isBlank()) {
+            this.guiaManejo = guiaManejo.trim();
+        }
+    }
+    
+    // -------------------  LISTAS DE COMPATIBILIDADE E CONSÓRCIO  -------------------
+    /** Mostra a lista de climas onde a cultura se desenvolve bem. */
+    public ArrayList<String> getClimasCompativeis() {
+        return this.climasCompativeis;
+    }
+
+    /** Mostra a lista de solos ideais para a cultura (usado na validação do SAF). */
+    public ArrayList<String> getSolosCompativeis() {
+        return this.solosCompativeis;
+    }
+
+    /** Mostra a lista de plantas companheiras recomendadas para consórcio nas entrelinhas. */
+    public ArrayList<String> getPlantasAmigas() {
+        return this.plantasAmigas;
+    }
+
+    /** Mostra a lista de plantas incompatíveis (alelopatia ou pragas compartilhadas). */
+    public ArrayList<String> getPlantasInimigas() {
+        return this.plantasInimigas;
+    }
 }

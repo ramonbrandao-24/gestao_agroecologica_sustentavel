@@ -3,11 +3,19 @@ package model;
 import java.util.ArrayList;
 import model.zonas.*;
 
+/**
+ * Representa a propriedade rural ou urbana cadastrada no sistema.
+ * Centraliza as características edafoclimáticas (tamanho, clima e solo),
+ * classifica automaticamente o porte agroecológico da área e gerencia a
+ * distribuição percentual entre as 5 zonas funcionais.
+ */
 public class Terreno {
     private Produtor produtor;
     private String municipio;
     private double tamanhoTerreno;
     private String climaRegiao;
+
+    // Constantes de classe para padronização dos climas brasileiros
     public static final String EQUATORIAL = "Equatorial";
     public static final String SEMIARIDO = "Semiárido";
     public static final String TROPICAL = "Tropical";
@@ -16,29 +24,40 @@ public class Terreno {
     public static final String SUBTROPICAL = "Subtropical";
     
     private String tipoSolo;
+    // Constantes de classe para padronização dos tipos de solo
     public static final String ARENOSO = "Arenoso";
     public static final String ARGILOSO = "Argiloso";
     public static final String PEDREGOSO = "Pedregoso";
     public static final String HUMIFERO = "Humífero";
     
+
+    // Armazena [0] Denominação, [1] Porte e [2] Descrição agroecológica
     ArrayList<String> informacoesPorteTerreno = new ArrayList <String>();
+    
+    // Armazena os percentuais das 5 zonas: [0] Horta, [1] SAF, [2] Animais, [3] Ciclagem, [4] Preservação
     ArrayList<Double> percentualZonas = new ArrayList <Double>();
 
-    // -------------------  CONSTRUTORES  -------------------
+    // -------------------  CONSTRUTORES (SOBRECARGA)  -------------------
+    /** Construtor completo do terreno, validando área, clima e solo desde a criação. */
     public Terreno(Produtor produtor, String municipio, double tamanhoTerreno, String climaRegiao, String tipoSolo) {
         this.produtor = produtor;
-        this.municipio = municipio;
+        setMunicipio(municipio);
         setTamanhoTerreno(tamanhoTerreno);
         setClimaRegiao(climaRegiao);
         setTipoSolo(tipoSolo);
     }
 
+    /** Sobrecarga de construtor para cadastros onde o município (opcional) não foi informado. */
     public Terreno(Produtor produtor, double tamanhoTerreno, String climaRegiao, String tipoSolo) {
         this(produtor, " ", tamanhoTerreno, climaRegiao, tipoSolo);
     }
 
-    // -------------------  MÉTODOS DE TERRENO  -------------------
-    // Método que adicionandoInformacoesPorteTerreno e adicionandoPercentualZonas
+    // -------------------  CLASSIFICAÇÃO E ZONEAMENTO BASE  -------------------
+    /**
+     * Classifica o porte da propriedade com base na área total (m²) e define a pré-divisão
+     * ideal das 5 zonas agroecológicas (bloqueando SAF e animais em espaços muito reduzidos
+     * para garantir bem-estar animal e luminosidade adequada).
+     */
     public void definirPorteTerreno() {
         if (tamanhoTerreno <= 20) {
             adicionandoInformacoesPorteTerreno(
@@ -134,26 +153,36 @@ public class Terreno {
         }
     }
     
+    // -------------------  GETTERS E SETTERS VALIDADOS  -------------------
+
+    // -------------------  PRODUTOR  -------------------
+    /** Retorna o produtor proprietário do terreno. */
+    public Produtor getProdutor() {
+        return this.produtor;
+    }
+
     // -------------------  MUNICIPIO  -------------------
-    // Mostra o valor que está em municipio
+    /** Retorna o município cadastrado. */
     public String getMunicipio(){
         return this.municipio;
     }
     
-    // Editar o valor que está em municipio
+    /** Define o município; caso venha nulo ou em branco, atribui valor padrão. */
     public void setMunicipio(String municipio){
         if (municipio != null && !municipio.isBlank()){
             this.municipio = municipio;
+        } else {
+            this.municipio = "Não informado";
         }
     }
     
     // -------------------  TAMANHO DO TERRENO  -------------------
-    // Mostra o valor que está em tamanhoTerreno
+    /** Retorna a área total do terreno em metros quadrados (m²). */
     public double getTamanhoTerreno(){
         return this.tamanhoTerreno;
     }
     
-    // Editar o valor que está em tamanhoTerreno
+    /** Define o tamanho do terreno (> 0) e dispara automaticamente a classificação de porte. */
     public void setTamanhoTerreno(double tamanhoTerreno){
         if (tamanhoTerreno > 0) {
             this.tamanhoTerreno = tamanhoTerreno;
@@ -162,12 +191,12 @@ public class Terreno {
     }
     
     // -------------------  CLIMA DA REGIÃO  -------------------
-    // Mostra o valor que está em climaRegiao
+    /** Retorna o clima da região. */
     public String getClimaRegiao(){
         return this.climaRegiao;
     }
 
-    // Valores fixos para setClimaRegiao
+    /** Valida e atribui o clima aceitando apenas as constantes oficiais da classe. */
     public void setClimaRegiao(String climaRegiao){
         if (EQUATORIAL.equals(climaRegiao) || SEMIARIDO.equals(climaRegiao) || TROPICAL.equals(climaRegiao) ||
         TROPICAL_ALTITUDE.equals(climaRegiao) || TROPICAL_ATLANTICO.equals(climaRegiao) || SUBTROPICAL.equals(climaRegiao)){
@@ -176,12 +205,12 @@ public class Terreno {
     }
 
     // -------------------  TIPO DE SOLO  -------------------
-    // Mostra o valor que está em tipoSolo
+    /** Retorna o tipo de solo predominante. */
     public String getTipoSolo(){
         return this.tipoSolo;
     }
 
-    // Valores fixos para setTipoSolo
+    /** Valida e atribui o tipo de solo aceitando apenas as constantes oficiais da classe. */
     public void setTipoSolo(String tipoSolo){
         if (ARENOSO.equals(tipoSolo) || ARGILOSO.equals(tipoSolo) || PEDREGOSO.equals(tipoSolo) || HUMIFERO.equals(tipoSolo)){
             this.tipoSolo = tipoSolo;
@@ -189,7 +218,7 @@ public class Terreno {
     }
     
     // -------------------  INFORMAÇÕES DO PORTE DO TERRENO  -------------------
-    // Mostra o valor que está em informacoesPorteTerreno
+    /** Formata e exibe a denominação, o porte e a descrição agroecológica do terreno. */
     public String getInformacoesPorteTerreno(){
         if (informacoesPorteTerreno == null || informacoesPorteTerreno.isEmpty()){
             return "Nenhuma informação cadastrada.";
@@ -200,7 +229,7 @@ public class Terreno {
                 "Descrição: " + informacoesPorteTerreno.get(2);
     }
 
-    // Adiciona informações do porte do terreno
+    /** Limpa e preenche os dados descritivos do porte do terreno. */
     public void adicionandoInformacoesPorteTerreno( String denominacaoTerreno, String porteTerreno, String descricaoPorteTerreno){
         informacoesPorteTerreno.clear();
         informacoesPorteTerreno.add(denominacaoTerreno);
@@ -209,7 +238,12 @@ public class Terreno {
     }
     
     // -------------------  PERCENTUAL DA ZONA  -------------------
-    // Mostra os percentuais e a área real (m²) de cada zona
+    /** Retorna a lista numérica com os percentuais das 5 zonas para uso nos cálculos internos de área e redistribuição. */
+    public ArrayList<Double> getListaPercentualZonas() {
+        return this.percentualZonas;
+    }
+
+    /** Formata e exibe os percentuais e a área real (m²) de cada uma das 5 zonas. */
     public String getPercentualZonas(){
         if (percentualZonas  == null || percentualZonas .isEmpty()){
             return "Nenhuma informação cadastrada.";
@@ -222,12 +256,9 @@ public class Terreno {
                 "5. Preservação e Biodiversidade: " + percentualZonas.get(4) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(4), tamanhoTerreno) + ")";
     }
 
-    // Mostra a lista de percentuais
-    public ArrayList<Double> getListaPercentualZonas() {
-        return this.percentualZonas;
-    }
-
-    // Adiciona percentual da zona
+    /**
+     * Limpa a lista atual e registra os 5 percentuais base definidos pelo porte do terreno,
+     * mantendo a ordem fixa: [0] Horta, [1] SAF, [2] Animais, [3] Ciclagem e [4] Preservação. */
     public void adicionandoPercentualZonas( double hortaBiointensiva, double agroflorestal, double piquetesIntegraçãoAnimal, double ciclagemNutrientes, double preservacao_Biodiversidade){
         percentualZonas.clear();
         percentualZonas.add(hortaBiointensiva);
@@ -237,18 +268,25 @@ public class Terreno {
         percentualZonas.add(preservacao_Biodiversidade);
     }
 
-    // Redistribuição de Zonas
+    /**
+     * Recalcula proporcionalmente os percentuais das zonas ativas (> 0%) via regra de três
+     * simples sempre que o produtor desmarca alguma zona, garantindo que a soma feche em 100%. */
     public void redistribuirZonas(){
         double percentualInicial = percentualTotalAceito();
+        if (percentualInicial <= 0) return;
+
         for (int i = 0; i < percentualZonas.size(); i++){
             if (percentualZonas.get(i) > 0.0){
                 double novoPercentual = (percentualZonas.get(i) / percentualInicial) * 100;
+                novoPercentual = Math.round(novoPercentual * 10.0) / 10.0;
                 percentualZonas.set(i, novoPercentual);
             }
         }
     }
 
-    // Verifica o percentual Total
+    /**
+     * Soma os percentuais atualmente alocados nas 5 zonas para validar se o limite
+     * de 100% do terreno foi respeitado ou se há área livre disponível. */
     public double percentualTotalAceito(){
         double percentualTotal = 0;
         for (int i = 0; i < percentualZonas.size(); i++){
@@ -257,7 +295,9 @@ public class Terreno {
         return percentualTotal;
     }
 
-    // Desmarca as zonas que o usuario não quer
+    /**
+     * Desativa uma zona escolhida pelo produtor (zerando seu percentual) para posterior
+     * redistribuição. Trata IndexOutOfBoundsException caso o porte ainda não tenha sido definido. */
     public void editarZona(String nomeZona){
         if (nomeZona == null) return;
 
@@ -278,14 +318,19 @@ public class Terreno {
                 case "Preservação e Biodiversidade":
                     percentualZonas.set(4, 0.0);
                     break;
+                default:
+                    break;
             }
         }catch(IndexOutOfBoundsException iobe){
             System.out.println("Erro: Os percentuais da zona ainda não foram definidos.");
         }
     }
 
+    /**
+     * Sobrecarga: permite ao produtor ajustar manualmente o percentual de uma zona específica,
+     * bloqueando valores negativos para manter a integridade do zoneamento. */
     public void editarZona(String nomeZona, double novoPercentual){
-        if (nomeZona == null) return;
+        if (nomeZona == null || novoPercentual < 0) return;
 
         switch (nomeZona) {
             case "Horta Biointensiva e Medicinal":
@@ -302,6 +347,8 @@ public class Terreno {
                 break;
             case "Preservação e Biodiversidade":
                 percentualZonas.set(4, novoPercentual);
+                break;
+            default:
                 break;
         }
     }

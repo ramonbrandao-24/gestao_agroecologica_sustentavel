@@ -10,9 +10,7 @@ public class LoteAnimal {
     // -------------------  CONSTRUTORES  -------------------
     public LoteAnimal(EspecieAnimal especie, double subPercentualZona, double areaZonaTotalM2){
         this.especie = especie;
-        this.subPercentualZona = subPercentualZona;
-        this.areaDestinadaM2 = areaZonaTotalM2 * (subPercentualZona / 100.0);
-        this.capacidadeMaxima = especie.calcularCapacidadeMaxima(this.areaDestinadaM2);
+        setAtualizarPercentual(subPercentualZona, areaZonaTotalM2);
         this.quantidadeAtual = 0;
     }
 
@@ -49,8 +47,19 @@ public class LoteAnimal {
     
     // -------------------  SUB-PERCENTUAL DA ZONA  -------------------
     // Retorna o percentual da Zona de Piquetes destinado a esta espécie
-    public double getSubPercentualZona2(){
+    public double getSubPercentualZona(){
         return this.subPercentualZona;
+    }
+
+    public void setAtualizarPercentual(double novoSubPercentual, double areaZonaTotalM2){
+        if (novoSubPercentual >= 0 && novoSubPercentual <= 100 && areaZonaTotalM2 > 0) {
+            this.subPercentualZona = novoSubPercentual;
+            this.areaDestinadaM2 = areaZonaTotalM2 * (novoSubPercentual / 100.0);
+            this.capacidadeMaxima = this.especie.calcularCapacidadeMaxima(this.areaDestinadaM2);
+            if (this.quantidadeAtual > this.capacidadeMaxima) {
+                this.quantidadeAtual = this.capacidadeMaxima;
+            }
+        }
     }
 
     // -------------------  ÁREA DESTINADA EM M²  -------------------

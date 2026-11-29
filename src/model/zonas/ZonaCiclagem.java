@@ -6,7 +6,7 @@ public class ZonaCiclagem extends ZonaAgroecologica{
     public ZonaCiclagem(Terreno terreno){
         super(
             terreno,
-            "Ciclagem de Nutriente",
+            "Ciclagem de Nutrientes",
             "• O que é: A central de reciclagem ecológica da propriedade, composta por leiras de compostagem, minhocário e área de preparo de caldas e biofertilizantes naturais.\n" +
             "• Para que serve: Processar restos de cozinha, sobras de colheita, galhos podados do SAF e esterco dos animais para fabricar adubo orgânico e defensivos naturais.\n" +
             "• Importância para o equilíbrio da propriedade: Zera o desperdício dentro do terreno e garante autonomia financeira ao produtor, substituindo fertilizantes e agrotóxicos comprados fora por insumos gratuitos gerados no próprio ciclo produtivo.",

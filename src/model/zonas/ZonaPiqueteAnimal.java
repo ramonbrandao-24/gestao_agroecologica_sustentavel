@@ -4,6 +4,12 @@ import java.util.ArrayList;
 import model.Terreno;
 import model.animais.*;
 
+/**
+ * Representa a Zona de Piquetes e Integração Animal (Índice 2).
+ * Filtra as espécies compatíveis com a área disponível, gerencia a subdivisão
+ * percentual entre múltiplas criações (aves, peixes, suínos, caprinos/ovinos e bovinos)
+ * e aplica travas éticas de bem-estar animal e lotação máxima.
+ */
 public class ZonaPiqueteAnimal extends ZonaAgroecologica {
     // Etapa 1: Espécies que passaram na pré-seleção (atingem a área mínima na área total da zona)
     private ArrayList<EspecieAnimal> especiesPermitidas = new ArrayList<>();
@@ -49,9 +55,8 @@ public class ZonaPiqueteAnimal extends ZonaAgroecologica {
             // Se a área total da Zona Animal >= Tamanho Minimo para Especie[especie]
             if (super.getTamanhoZonaM2() >= especie.getAreaMinimaM2()) {
                 especiesPermitidas.add(especie);
-            } else{
-                tamanhoSubLotesFinais.add(new LoteAnimal(especie, 0.0, super.getTamanhoZonaM2()));
             }
+            tamanhoSubLotesFinais.add(new LoteAnimal(especie, 0.0, super.getTamanhoZonaM2()));
         }
     }
 
@@ -103,7 +108,7 @@ public class ZonaPiqueteAnimal extends ZonaAgroecologica {
         }
 
         // Garante que a soma dos percentuais não ultrapasse 100%
-        double totalSemEste = getPercentualTotalAlocado() - tamanhoSubLotesFinais.get(indice).getSubPercentualZona2();
+        double totalSemEste = getPercentualTotalAlocado() - tamanhoSubLotesFinais.get(indice).getSubPercentualZona();
         if (totalSemEste + subPercentual > 100) {
             throw new IllegalArgumentException(
                     "A soma dos percentuais ultrapassaria 100% (já alocado em outras espécies: " + totalSemEste + "%).");
@@ -122,7 +127,7 @@ public class ZonaPiqueteAnimal extends ZonaAgroecologica {
     public double getPercentualTotalAlocado() {
         double total = 0.0;
         for (LoteAnimal lote : tamanhoSubLotesFinais) {
-            total += lote.getSubPercentualZona2();
+            total += lote.getSubPercentualZona();
         }
         return total;
     }
@@ -131,5 +136,15 @@ public class ZonaPiqueteAnimal extends ZonaAgroecologica {
     // Retorna a lista final contendo os 6 lotes na ordem fixa com suas áreas e capacidades máximas
     public ArrayList<LoteAnimal> getTamanhoSubLotesFinais() {
         return tamanhoSubLotesFinais;
+    }
+
+    // Retorna apenas as espécies que passaram na pré-seleção de área mínima da zona
+    public ArrayList<EspecieAnimal> getEspeciesPermitidas() {
+        return especiesPermitidas;
+    }
+
+    // Retorna o catálogo completo das 6 espécies na ordem fixa [0..5]
+    public ArrayList<EspecieAnimal> getEspecieAnimaisSubZona() {
+        return especieAnimaisSubZona;
     }
 }

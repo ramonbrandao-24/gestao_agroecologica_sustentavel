@@ -5,11 +5,17 @@ import model.Terreno;
 import model.plantas.Cultura;
 import model.SubZonaPlantio;
 
+/**
+ * Representa a Zona de Horta Biointensiva e Medicinal (Índice 0).
+ * Gerencia a pré-seleção climática de hortaliças/temperos, as culturas escolhidas
+ * pelo produtor e a divisão da área em canteiros (SubZonaPlantio) com trava de 100%.
+ */
 public class ZonaHorta extends ZonaAgroecologica{
     ArrayList<Cultura> culturasPermitidasEmHorta = new ArrayList<>(); // Plantas aprovadas na Etapa 1.
-    ArrayList<Cultura> culturasSelecionadaEmHorta = new ArrayList<>(); // Plantas aprovadas na Etapa 2.
-    ArrayList<SubZonaPlantio> subZonasHorta = new ArrayList<>(); // Canteiros (Horta) ou Talhões (SAF) criados.
+    ArrayList<Cultura> culturasSelecionadaEmHorta = new ArrayList<>(); // Plantas escolhidas pelo produtor
+    ArrayList<SubZonaPlantio> subZonasHorta = new ArrayList<>(); // Canteiros criados na Horta
 
+    /** Construtor da Zona de Horta inicializando título, explicação educativa e índice 0 no Terreno. */
     public ZonaHorta(Terreno terreno){
         super(
             terreno,
@@ -21,6 +27,9 @@ public class ZonaHorta extends ZonaAgroecologica{
         );
     }
     
+    /**
+     * Filtra o catálogo da Horta com base no clima da região e na área total destinada à zona.
+     * Ignora o tipo de solo original, pois canteiros de horta recebem adubação orgânica intensiva. */
 	public ArrayList<Cultura> filtrarPreSelecao(){
         culturasPermitidasEmHorta.clear();
 
@@ -32,6 +41,7 @@ public class ZonaHorta extends ZonaAgroecologica{
         return culturasPermitidasEmHorta;
     }
 
+    /** Adiciona uma cultura da lista permitida na seleção pessoal do produtor, validando o índice e impedindo duplicidades. */
     public  ArrayList<Cultura> filtragemPorUsuario(int indiceCulturaSelecionada){
         if (indiceCulturaSelecionada < 0 || indiceCulturaSelecionada >= culturasPermitidasEmHorta.size()) {
             return culturasSelecionadaEmHorta; // Índice inválido, retorna a lista sem alterações
@@ -49,6 +59,9 @@ public class ZonaHorta extends ZonaAgroecologica{
         return culturasSelecionadaEmHorta;
     }
 
+    /**
+     * Cria um novo canteiro (SubZonaPlantio) para uma cultura selecionada, validando
+     * se o percentual atinge a área mínima da planta e se a soma total não passa de 100%. */
 	public ArrayList<SubZonaPlantio> adicionarSubZonaEmHorta(int indiceCulturaSelecionada, double percentualSubZona){
         if (indiceCulturaSelecionada < 0 || indiceCulturaSelecionada >= culturasSelecionadaEmHorta.size()) {
             return subZonasHorta; // Índice inválido, retorna a lista sem alterações
@@ -56,9 +69,7 @@ public class ZonaHorta extends ZonaAgroecologica{
         
         Cultura cultura = culturasSelecionadaEmHorta.get(indiceCulturaSelecionada);
         if (cultura.getAreaMinimaExigidaPorPlantaM2() <= ((percentualSubZona / 100) * super.getTamanhoZonaM2())){
-            if (getPercentualTotalAlocadoHorta() + percentualSubZona > 100){
-                // Passa de 100%
-            } else{
+            if (getPercentualTotalAlocadoHorta() + percentualSubZona <= 100){
                 subZonasHorta.add(
                     new SubZonaPlantio(
                         cultura,
@@ -67,18 +78,17 @@ public class ZonaHorta extends ZonaAgroecologica{
                     )
                 );
             }
-        } else{
-            // O percentual dessa subZona não é o suficiente para a cultura.getnomePlanta;
         }
         return subZonasHorta;
     }
 
+    /**
+     * Atualiza o percentual de um canteiro já criado, recalculando sua área (m²) e lotação
+     * de plantas sem ultrapassar os 100% da Horta. */
     public void editarSubZonaHorta(int indiceCulturaSelecionada, double novoPercentualSubZona){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasHorta.size()){
             SubZonaPlantio subZonaAlvo = subZonasHorta.get(indiceCulturaSelecionada);
-            if (getPercentualTotalAlocadoHorta() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() > 100){
-                // Passa de 100%
-            } else {
+            if (getPercentualTotalAlocadoHorta() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
                 subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
             }
         } else {
@@ -86,6 +96,7 @@ public class ZonaHorta extends ZonaAgroecologica{
         }
     }
 
+    /** Remove um canteiro da Horta pelo índice, liberando seu percentual novamente. */
     public void removerSubZonaHorta(int indiceCulturaSelecionada){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasHorta.size()){
             subZonasHorta.remove(indiceCulturaSelecionada);
@@ -94,7 +105,7 @@ public class ZonaHorta extends ZonaAgroecologica{
         }
     }
 	
-    // • getPercentualTotalAlocadoHorta()
+    /** Soma os percentuais de todos os canteiros já alocados na Horta. */
     public double getPercentualTotalAlocadoHorta(){
         double percentualTotalAlocado = 0;
 
@@ -104,6 +115,7 @@ public class ZonaHorta extends ZonaAgroecologica{
         return percentualTotalAlocado;
     }
 
+    /** Calcula o percentual real da área da Horta efetivamente ocupada pelas plantas principais. */
     public double getPercentualTotalOcupadoHorta(){
         double percentualTotalOcupado = 0;
         
@@ -114,10 +126,16 @@ public class ZonaHorta extends ZonaAgroecologica{
         return (percentualTotalOcupado / super.getTamanhoZonaM2()) * 100;
     }
     
+    /** Verifica se exatamente 100% da área da Horta já foi dividida em canteiros. */
     public boolean isZonaTotalmentePreenchida(){
         if (getPercentualTotalAlocadoHorta() == 100){
             return true;
         }
         return false; // Pode ser falso por ser menor que 100 ou por ser maior
     }
+
+    // -------------------  GETTERS  -------------------
+    public ArrayList<Cultura> getCulturasPermitidasEmHorta() { return culturasPermitidasEmHorta; }
+    public ArrayList<Cultura> getCulturasSelecionadaEmHorta() { return culturasSelecionadaEmHorta; }
+    public ArrayList<SubZonaPlantio> getSubZonasHorta() { return subZonasHorta; }
 }
