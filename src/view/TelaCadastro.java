@@ -153,9 +153,8 @@ public class TelaCadastro extends JFrame {
 
         this.terrenoCadastrado = terreno;
         dispose();
-        if (aoConcluir != null) {
-            aoConcluir.accept(terreno);
-        }
+        // Etapa 1.2: abre a tela com as informações das 5 zonas; o callback roda ao clicar em "Continuar"
+        new TelaInfos(terreno, aoConcluir).setVisible(true);
     }
 
     /** Remove espaços extras e o separador ';' / quebras de linha, que corromperiam o CSV. */
