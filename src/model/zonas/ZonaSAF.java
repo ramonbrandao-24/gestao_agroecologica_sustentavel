@@ -88,9 +88,11 @@ public class ZonaSAF extends ZonaAgroecologica{
      * de plantas sem ultrapassar os 100% da zona. */
     public void editarSubZonaSAF(int indiceCulturaSelecionada, double novoPercentualSubZona){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasSAF.size()){
-            SubZonaPlantio subZonaAlvo = subZonasSAF.get(indiceCulturaSelecionada);
-            if (getPercentualTotalAlocadoSAF() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
-                subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
+            if (novoPercentualSubZona >= 0 && novoPercentualSubZona <= 100){
+                SubZonaPlantio subZonaAlvo = subZonasSAF.get(indiceCulturaSelecionada);
+                if (getPercentualTotalAlocadoSAF() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
+                    subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
+                }
             }
         } else {
             // indice invalido

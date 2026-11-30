@@ -198,9 +198,11 @@ public class Terreno {
 
     /** Valida e atribui o clima aceitando apenas as constantes oficiais da classe. */
     public void setClimaRegiao(String climaRegiao){
-        if (EQUATORIAL.equals(climaRegiao) || SEMIARIDO.equals(climaRegiao) || TROPICAL.equals(climaRegiao) ||
-        TROPICAL_ALTITUDE.equals(climaRegiao) || TROPICAL_ATLANTICO.equals(climaRegiao) || SUBTROPICAL.equals(climaRegiao)){
-            this.climaRegiao = climaRegiao;
+        if(climaRegiao != null && !climaRegiao.isBlank()){
+            if (EQUATORIAL.equals(climaRegiao) || SEMIARIDO.equals(climaRegiao) || TROPICAL.equals(climaRegiao) ||
+            TROPICAL_ALTITUDE.equals(climaRegiao) || TROPICAL_ATLANTICO.equals(climaRegiao) || SUBTROPICAL.equals(climaRegiao)){
+                this.climaRegiao = climaRegiao;
+            }
         }
     }
 
@@ -212,8 +214,10 @@ public class Terreno {
 
     /** Valida e atribui o tipo de solo aceitando apenas as constantes oficiais da classe. */
     public void setTipoSolo(String tipoSolo){
-        if (ARENOSO.equals(tipoSolo) || ARGILOSO.equals(tipoSolo) || PEDREGOSO.equals(tipoSolo) || HUMIFERO.equals(tipoSolo)){
-            this.tipoSolo = tipoSolo;
+        if(tipoSolo != null && !tipoSolo.isBlank()){
+            if (ARENOSO.equals(tipoSolo) || ARGILOSO.equals(tipoSolo) || PEDREGOSO.equals(tipoSolo) || HUMIFERO.equals(tipoSolo)){
+                this.tipoSolo = tipoSolo;
+            }
         }
     }
     

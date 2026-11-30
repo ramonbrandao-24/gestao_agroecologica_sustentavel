@@ -11,7 +11,6 @@ public class LoteAnimal {
     public LoteAnimal(EspecieAnimal especie, double subPercentualZona, double areaZonaTotalM2){
         this.especie = especie;
         setAtualizarPercentual(subPercentualZona, areaZonaTotalM2);
-        this.quantidadeAtual = 0;
     }
 
     // -------------------  MÉTODOS DE LOTE  -------------------

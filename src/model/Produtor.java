@@ -61,8 +61,10 @@ public class Produtor {
      * Valida e atribui o objetivo da produção aceitando apenas as constantes predefinidas,
      * pois esse dado influencia o cálculo de distribuição das zonas e sugestões de manejo. */
     public void setObjetivoTerrenoValido(String objetivoTerreno){
-        if (CONSUMO_FAMILIAR.equals(objetivoTerreno) || VENDA_REGULAR.equals(objetivoTerreno) || VENDA_ENTRESSAFRA.equals(objetivoTerreno)){
-            this.objetivoTerreno = objetivoTerreno;
+        if(objetivoTerreno != null && !objetivoTerreno.isBlank()){
+            if (CONSUMO_FAMILIAR.equals(objetivoTerreno) || VENDA_REGULAR.equals(objetivoTerreno) || VENDA_ENTRESSAFRA.equals(objetivoTerreno)){
+                this.objetivoTerreno = objetivoTerreno;
+            }
         }
     }
 }

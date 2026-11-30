@@ -170,14 +170,14 @@ public class Exec {
 
             System.out.print(
                     "[1] Usar esta sugestão\n" +
-                            "[2] Desabilitar uma zona (recalcula automaticamente)\n" +
-                            "[3] Personalizar percentuais manualmente\n" +
-                            "Escolha uma opção: ");
+                    "[2] Desabilitar uma zona (recalcula automaticamente)\n" +
+                    "[3] Personalizar percentuais manualmente\n" +
+                    "Escolha uma opção: ");
             int opcDivisaoZonas = entrada.nextInt();
             entrada.nextLine();
 
             if (opcDivisaoZonas == 1) {
-                if (terreno.percentualTotalAceito() == 100.0) {
+                if (terreno.percentualTotalAceito() > 99.8 && terreno.percentualTotalAceito() < 100.2) {
                     divisaoConfirmada = true;
                 } else {
                     System.out.println("Aviso: A soma atual está em " + terreno.percentualTotalAceito()
@@ -202,20 +202,19 @@ public class Exec {
                     System.out.println("\nInforme o novo percentual para cada zona (a soma deve dar exatamente 100%):");
                     double[] novos = new double[5];
                     double soma = 0;
-                    entrada.nextLine();
 
                     for (int i = 0; i < 5; i++) {
                         System.out.print(" -> " + nomesOficiais[i] + " (%): ");
-                        novos[i] = entrada.nextDouble();
-                        soma += novos[i];
                         if (novos[i] < 0 || novos[i] > 100) {
+                            novos[i] = entrada.nextDouble();
+                            soma += novos[i];
                             System.out.println("Erro: O percentual deve ser entre 0 e 100.");
                             i--; // Repete a pergunta da mesma zona
                             continue;
                         }
                         System.out.println("-> Você ocupou " + soma + "% da area do terreno.");
                     }
-                    if (soma == 100.0) {
+                    if (soma > 99.8 && soma < 100.2) {
                         terreno.adicionandoPercentualZonas(novos[0], novos[1], novos[2], novos[3], novos[4]);
                         System.out.println("\n-> Percentuais personalizados aplicados com sucesso!");
                         acaoFuncionou = true;

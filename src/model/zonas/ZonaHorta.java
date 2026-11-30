@@ -87,9 +87,11 @@ public class ZonaHorta extends ZonaAgroecologica{
      * de plantas sem ultrapassar os 100% da Horta. */
     public void editarSubZonaHorta(int indiceCulturaSelecionada, double novoPercentualSubZona){
         if (indiceCulturaSelecionada >= 0 && indiceCulturaSelecionada < subZonasHorta.size()){
-            SubZonaPlantio subZonaAlvo = subZonasHorta.get(indiceCulturaSelecionada);
-            if (getPercentualTotalAlocadoHorta() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
-                subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
+            if (novoPercentualSubZona >= 0 && novoPercentualSubZona <= 100){
+                SubZonaPlantio subZonaAlvo = subZonasHorta.get(indiceCulturaSelecionada);
+                if (getPercentualTotalAlocadoHorta() + novoPercentualSubZona - subZonaAlvo.getSubPercentualZonaPlantasCanteiro() <= 100){
+                    subZonaAlvo.setAtualizarPercentual(novoPercentualSubZona, super.getTamanhoZonaM2());
+                }
             }
         } else {
             // indice invalido
