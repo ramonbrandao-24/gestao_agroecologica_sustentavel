@@ -28,7 +28,7 @@ public class TelaCadastro extends JFrame {
             Produtor.CONSUMO_FAMILIAR, Produtor.VENDA_REGULAR, Produtor.VENDA_ENTRESSAFRA});
     private final JComboBox<String> comboClima = new JComboBox<>(new String[]{
             Terreno.EQUATORIAL, Terreno.SEMIARIDO, Terreno.TROPICAL,
-            Terreno.TROPICAL_ALTITUDE, Terreno.TROPICAL_ATLANTICO, Terreno.SUBTROPICAL});
+            Terreno.TROPICAL_ALTITUDE, Terreno.TROPICAL_LITORANEO, Terreno.SUBTROPICAL});
     private final JComboBox<String> comboSolo = new JComboBox<>(new String[]{
             Terreno.ARENOSO, Terreno.ARGILOSO, Terreno.PEDREGOSO, Terreno.HUMIFERO});
 

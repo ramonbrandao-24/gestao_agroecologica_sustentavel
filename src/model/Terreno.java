@@ -1,13 +1,13 @@
 package model;
 
 import java.util.ArrayList;
-import model.zonas.*;
+import model.zonas.ZonaAgroecologica;
 
 /**
  * Representa a propriedade rural ou urbana cadastrada no sistema.
  * Centraliza as características edafoclimáticas (tamanho, clima e solo),
  * classifica automaticamente o porte agroecológico da área e gerencia a
- * distribuição percentual entre as 5 zonas funcionais.
+ * distribuição percentual entre as 5 zonas funcionais (mantendo de 1 a 5 ativas).
  */
 public class Terreno {
     private Produtor produtor;
@@ -15,27 +15,24 @@ public class Terreno {
     private double tamanhoTerreno;
     private String climaRegiao;
 
-    // Constantes de classe para padronização dos climas brasileiros
+    // Constantes de classe para padronização dos climas brasileiros (alinhadas ao documento)
     public static final String EQUATORIAL = "Equatorial";
     public static final String SEMIARIDO = "Semiárido";
     public static final String TROPICAL = "Tropical";
     public static final String TROPICAL_ALTITUDE = "Tropical de Altitude";
-    public static final String TROPICAL_ATLANTICO = "Tropical Atlântico";
+    public static final String TROPICAL_LITORANEO = "Tropical Litorâneo";
     public static final String SUBTROPICAL = "Subtropical";
-    
+
     private String tipoSolo;
+
     // Constantes de classe para padronização dos tipos de solo
     public static final String ARENOSO = "Arenoso";
     public static final String ARGILOSO = "Argiloso";
     public static final String PEDREGOSO = "Pedregoso";
     public static final String HUMIFERO = "Humífero";
-    
 
-    // Armazena [0] Denominação, [1] Porte e [2] Descrição agroecológica
-    ArrayList<String> informacoesPorteTerreno = new ArrayList <String>();
-    
-    // Armazena os percentuais das 5 zonas: [0] Horta, [1] SAF, [2] Animais, [3] Ciclagem, [4] Preservação
-    ArrayList<Double> percentualZonas = new ArrayList <Double>();
+    private ArrayList<String> informacoesPorteTerreno = new ArrayList<>();
+    private ArrayList<Double> percentualZonas = new ArrayList<>();
 
     // -------------------  CONSTRUTORES (SOBRECARGA)  -------------------
     /** Construtor completo do terreno, validando área, clima e solo desde a criação. */
@@ -55,9 +52,7 @@ public class Terreno {
     // -------------------  CLASSIFICAÇÃO E ZONEAMENTO BASE  -------------------
     /**
      * Classifica o porte da propriedade com base na área total (m²) e define a pré-divisão
-     * ideal das 5 zonas agroecológicas (bloqueando SAF e animais em espaços muito reduzidos
-     * para garantir bem-estar animal e luminosidade adequada).
-     */
+     * ideal das 5 zonas agroecológicas (bloqueando SAF e animais em espaços muito reduzidos).*/
     public void definirPorteTerreno() {
         if (tamanhoTerreno <= 20) {
             adicionandoInformacoesPorteTerreno(
@@ -170,7 +165,7 @@ public class Terreno {
     /** Define o município; caso venha nulo ou em branco, atribui valor padrão. */
     public void setMunicipio(String municipio){
         if (municipio != null && !municipio.isBlank()){
-            this.municipio = municipio;
+            this.municipio = municipio.trim();
         } else {
             this.municipio = "Não informado";
         }
@@ -184,10 +179,11 @@ public class Terreno {
     
     /** Define o tamanho do terreno (> 0) e dispara automaticamente a classificação de porte. */
     public void setTamanhoTerreno(double tamanhoTerreno){
-        if (tamanhoTerreno > 0) {
-            this.tamanhoTerreno = tamanhoTerreno;
-            definirPorteTerreno();
+        if (tamanhoTerreno <= 0) {
+            throw new IllegalArgumentException("O tamanho do terreno deve ser maior que zero (m²).");
         }
+        this.tamanhoTerreno = tamanhoTerreno;
+        definirPorteTerreno();
     }
     
     // -------------------  CLIMA DA REGIÃO  -------------------
@@ -200,8 +196,10 @@ public class Terreno {
     public void setClimaRegiao(String climaRegiao){
         if(climaRegiao != null && !climaRegiao.isBlank()){
             if (EQUATORIAL.equals(climaRegiao) || SEMIARIDO.equals(climaRegiao) || TROPICAL.equals(climaRegiao) ||
-            TROPICAL_ALTITUDE.equals(climaRegiao) || TROPICAL_ATLANTICO.equals(climaRegiao) || SUBTROPICAL.equals(climaRegiao)){
+            TROPICAL_ALTITUDE.equals(climaRegiao) || TROPICAL_LITORANEO.equals(climaRegiao) || SUBTROPICAL.equals(climaRegiao)){
                 this.climaRegiao = climaRegiao;
+            }else {
+                throw new IllegalArgumentException("Clima inválido selecionado: " + climaRegiao);
             }
         }
     }
@@ -217,6 +215,8 @@ public class Terreno {
         if(tipoSolo != null && !tipoSolo.isBlank()){
             if (ARENOSO.equals(tipoSolo) || ARGILOSO.equals(tipoSolo) || PEDREGOSO.equals(tipoSolo) || HUMIFERO.equals(tipoSolo)){
                 this.tipoSolo = tipoSolo;
+            } else {
+                throw new IllegalArgumentException("Tipo de solo inválido selecionado: " + tipoSolo);
             }
         }
     }
@@ -249,15 +249,22 @@ public class Terreno {
 
     /** Formata e exibe os percentuais e a área real (m²) de cada uma das 5 zonas. */
     public String getPercentualZonas(){
-        if (percentualZonas  == null || percentualZonas .isEmpty()){
+        if (percentualZonas  == null || percentualZonas.isEmpty()){
             return "Nenhuma informação cadastrada.";
         }
 
-        return  "1. Horta Biointensiva e Medicinal: " + percentualZonas.get(0) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(0), tamanhoTerreno) + ")" + "\n" +
-                "2. Sistema Agroflorestal: " + percentualZonas.get(1) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(1), tamanhoTerreno) + ")" + "\n" +
-                "3. Piquetes e Integração Animal: " + percentualZonas.get(2) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(2), tamanhoTerreno) + ")" + "\n" +
-                "4. Ciclagem de Nutrientes: " + percentualZonas.get(3) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(3), tamanhoTerreno) + ")" + "\n" +
-                "5. Preservação e Biodiversidade: " + percentualZonas.get(4) + "% (" + ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(4), tamanhoTerreno) + ")";
+        return String.format(
+            "1. Horta Biointensiva e Medicinal: %.1f%% (%.2f m²)\n" +
+            "2. Sistema Agroflorestal: %.1f%% (%.2f m²)\n" +
+            "3. Piquetes e Integração Animal: %.1f%% (%.2f m²)\n" +
+            "4. Ciclagem de Nutrientes: %.1f%% (%.2f m²)\n" +
+            "5. Preservação e Biodiversidade: %.1f%% (%.2f m²)",
+            percentualZonas.get(0), ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(0), tamanhoTerreno),
+            percentualZonas.get(1), ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(1), tamanhoTerreno),
+            percentualZonas.get(2), ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(2), tamanhoTerreno),
+            percentualZonas.get(3), ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(3), tamanhoTerreno),
+            percentualZonas.get(4), ZonaAgroecologica.calcularAreaEmM2(percentualZonas.get(4), tamanhoTerreno)
+        );
     }
 
     /**
@@ -272,6 +279,15 @@ public class Terreno {
         percentualZonas.add(preservacao_Biodiversidade);
     }
 
+    /** Conta quantas zonas possuem percentual maior que 0%. */
+    public int contarZonasAtivas() {
+        int ativas = 0;
+        for (double p : percentualZonas) {
+            if (p > 0.0) ativas++;
+        }
+        return ativas;
+    }
+
     /**
      * Recalcula proporcionalmente os percentuais das zonas ativas (> 0%) via regra de três
      * simples sempre que o produtor desmarca alguma zona, garantindo que a soma feche em 100%. */
@@ -279,12 +295,23 @@ public class Terreno {
         double percentualInicial = percentualTotalAceito();
         if (percentualInicial <= 0) return;
 
+        double somaArredondada = 0.0;
+        int ultimoIndiceAtivo = -1;
         for (int i = 0; i < percentualZonas.size(); i++){
             if (percentualZonas.get(i) > 0.0){
-                double novoPercentual = (percentualZonas.get(i) / percentualInicial) * 100;
+                double novoPercentual = (percentualZonas.get(i) / percentualInicial) * 100.0;
                 novoPercentual = Math.round(novoPercentual * 10.0) / 10.0;
                 percentualZonas.set(i, novoPercentual);
+                somaArredondada += novoPercentual;
+                ultimoIndiceAtivo = i;
             }
+        }
+
+        // Corrige eventuais diferenças de arredondamento (ex: 99.9% ou 100.1%) para fechar 100.0%
+        if (ultimoIndiceAtivo != -1 && somaArredondada != 100.0) {
+            double diferenca = Math.round((100.0 - somaArredondada) * 10.0) / 10.0;
+            double ajustado = Math.round((percentualZonas.get(ultimoIndiceAtivo) + diferenca) * 10.0) / 10.0;
+            percentualZonas.set(ultimoIndiceAtivo, ajustado);
         }
     }
 
@@ -296,7 +323,18 @@ public class Terreno {
         for (int i = 0; i < percentualZonas.size(); i++){
             percentualTotal += percentualZonas.get(i);
         }
-        return percentualTotal;
+        return Math.round(percentualTotal * 10.0) / 10.0;
+    }
+
+    private int obterIndiceZona(String nomeZona) {
+        switch (nomeZona) {
+            case "Horta Biointensiva e Medicinal": return 0;
+            case "Sistema Agroflorestal": return 1;
+            case "Piquetes e Integração Animal": return 2;
+            case "Ciclagem de Nutrientes": return 3;
+            case "Preservação e Biodiversidade": return 4;
+            default: return -1;
+        }
     }
 
     /**
@@ -304,28 +342,15 @@ public class Terreno {
      * redistribuição. Trata IndexOutOfBoundsException caso o porte ainda não tenha sido definido. */
     public void editarZona(String nomeZona){
         if (nomeZona == null) return;
+        int indice = obterIndiceZona(nomeZona);
+        if (indice == -1) return;
 
         try {
-            switch (nomeZona) {
-                case "Horta Biointensiva e Medicinal":
-                    percentualZonas.set(0, 0.0);
-                    break;
-                case "Sistema Agroflorestal":
-                    percentualZonas.set(1, 0.0);
-                    break;
-                case "Piquetes e Integração Animal":
-                    percentualZonas.set(2, 0.0);
-                    break;
-                case "Ciclagem de Nutrientes":
-                    percentualZonas.set(3, 0.0);
-                    break;
-                case "Preservação e Biodiversidade":
-                    percentualZonas.set(4, 0.0);
-                    break;
-                default:
-                    break;
+            if (percentualZonas.get(indice) > 0.0 && contarZonasAtivas() <= 1) {
+                throw new IllegalStateException("Pelo menos 1 zona agroecológica deve permanecer ativa na propriedade.");
             }
-        }catch(IndexOutOfBoundsException iobe){
+            percentualZonas.set(indice, 0.0);
+        } catch (IndexOutOfBoundsException iobe) {
             System.out.println("Erro: Os percentuais da zona ainda não foram definidos.");
         }
     }
@@ -334,26 +359,11 @@ public class Terreno {
      * Sobrecarga: permite ao produtor ajustar manualmente o percentual de uma zona específica,
      * bloqueando valores negativos para manter a integridade do zoneamento. */
     public void editarZona(String nomeZona, double novoPercentual){
-        if (nomeZona == null || novoPercentual < 0) return;
+        if (nomeZona == null || novoPercentual < 0 || novoPercentual > 100) return;
+        int indice = obterIndiceZona(nomeZona);
 
-        switch (nomeZona) {
-            case "Horta Biointensiva e Medicinal":
-                percentualZonas.set(0, novoPercentual);
-                break;
-            case "Sistema Agroflorestal":
-                percentualZonas.set(1, novoPercentual);
-                break;
-            case "Piquetes e Integração Animal":
-                percentualZonas.set(2, novoPercentual);
-                break;
-            case "Ciclagem de Nutrientes":
-                percentualZonas.set(3, novoPercentual);
-                break;
-            case "Preservação e Biodiversidade":
-                percentualZonas.set(4, novoPercentual);
-                break;
-            default:
-                break;
+        if (indice != -1) {
+            percentualZonas.set(indice, novoPercentual);
         }
     }
 }
