@@ -112,7 +112,7 @@ public class Exec {
         } else if (opcClima == 4) {
             climaRegiao = Terreno.TROPICAL_ALTITUDE;
         } else if (opcClima == 5) {
-            climaRegiao = Terreno.TROPICAL_ATLANTICO;
+            climaRegiao = Terreno.TROPICAL_LITORANEO;
         } else if (opcClima == 6) {
             climaRegiao = Terreno.SUBTROPICAL;
         }

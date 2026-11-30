@@ -24,11 +24,15 @@ public class SubZonaPlantio {
 
     // -------------------  CONSTRUTOR  -------------------
     /**
-     * Cria uma nova sub-zona vinculada a uma cultura principal e calcula sua área
-     * e capacidade produtiva com base no percentual destinado dentro da zona mãe.
-     */
-    public SubZonaPlantio(Cultura culturaPrincipalCanteiro, double subPercentualZonaPlantasCanteiro, double tamanhoZonaPrincipalM2){
-        setAtualizarPercentual(subPercentualZonaPlantasCanteiro, tamanhoZonaPrincipalM2);
+     * Constrói uma nova sub-zona calculando primeiramente sua área real (m²) e,
+     * em seguida, vinculando a cultura principal para que os limites mínimo e máximo
+     * sejam calculados já sobre a área correta. */
+    public SubZonaPlantio(Cultura culturaPrincipalCanteiro, double subPercentualZonaPlantasCanteiro, double tamanhoZonaPrincipalM2) {
+        if (culturaPrincipalCanteiro == null) {
+            throw new IllegalArgumentException("A cultura principal do canteiro não pode ser nula.");
+        }
+        this.subPercentualZonaPlantasCanteiro = subPercentualZonaPlantasCanteiro;
+        this.areaDestinadaZonaPlantasCanteiroM2 = (subPercentualZonaPlantasCanteiro / 100.0) * tamanhoZonaPrincipalM2;
         setCulturaPrincipalCanteiro(culturaPrincipalCanteiro);
     }
     // Obs.: Vamos usar Numeric Stepper(JSpinner), então esse metodo vai ter sobrecarga
@@ -85,6 +89,9 @@ public class SubZonaPlantio {
      * Adiciona uma planta companheira escolhida pelo produtor na lista de consórcio
      * (iniciando com sua quantidade mínima) e atualiza em cascata as opções restantes. */
     public void adicionarConsorciadaCanteiro(int indiceConsociadaSelecionada, ArrayList<Cultura> culturasPermitidasDaZona){
+        if (indiceConsociadaSelecionada < 0 || indiceConsociadaSelecionada >= culturasPermitidasConsorcioCanteiro.size()) {
+            return;
+        }
         Cultura selecionado = culturasPermitidasConsorcioCanteiro.get(indiceConsociadaSelecionada);
         int qtdMinima = selecionado.isAutofertil() ? 1 : 2;
         culturasConsorciadasCanteiro.add(selecionado);
@@ -122,6 +129,12 @@ public class SubZonaPlantio {
         return this.nomeSubZonaPlantasCanteiro;
     }
 
+    public void setNomeSubZonaPlantasCanteiro(String nomeSubZonaPlantasCanteiro) {
+        if (nomeSubZonaPlantasCanteiro != null && !nomeSubZonaPlantasCanteiro.isBlank()) {
+            this.nomeSubZonaPlantasCanteiro = nomeSubZonaPlantasCanteiro.trim();
+        }
+    }
+
     // -------------------  CULTURA PRINCIPAL DO CANTEIRO  -------------------
     /** Mostra a cultura protagonista plantada nesta sub-zona. */
     public Cultura getCulturaPrincipalCanteiro() {
@@ -152,10 +165,9 @@ public class SubZonaPlantio {
     public void setAtualizarPercentual(double novoPercentual, double tamanhoZonaPrincipalM2){
         this.subPercentualZonaPlantasCanteiro = novoPercentual;
         this.areaDestinadaZonaPlantasCanteiroM2 = (novoPercentual / 100.0) * tamanhoZonaPrincipalM2;
-        if (this.culturaPrincipalCanteiro != null) {
-            this.quantidadeMaximaPlantasCanteiro = culturaPrincipalCanteiro.calcularCapacidadeMaxima(this.areaDestinadaZonaPlantasCanteiroM2);
-            setQuantidadeAtualPlantasCanteiro(this.quantidadeAtualPlantasCanteiro); // Reajusta se passar do novo máximo
-        }
+        this.quantidadeMinimaPlantasCanteiro = this.culturaPrincipalCanteiro.isAutofertil() ? 1 : 2;
+        this.quantidadeMaximaPlantasCanteiro = culturaPrincipalCanteiro.calcularCapacidadeMaxima(this.areaDestinadaZonaPlantasCanteiroM2);
+        this.quantidadeAtualPlantasCanteiro = this.quantidadeMinimaPlantasCanteiro;
     }
     
     // -------------------  ÁREA DESTINADA (M²)  -------------------
