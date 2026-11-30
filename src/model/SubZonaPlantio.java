@@ -28,8 +28,8 @@ public class SubZonaPlantio {
      * e capacidade produtiva com base no percentual destinado dentro da zona mãe.
      */
     public SubZonaPlantio(Cultura culturaPrincipalCanteiro, double subPercentualZonaPlantasCanteiro, double tamanhoZonaPrincipalM2){
-        setCulturaPrincipalCanteiro(culturaPrincipalCanteiro);
         setAtualizarPercentual(subPercentualZonaPlantasCanteiro, tamanhoZonaPrincipalM2);
+        setCulturaPrincipalCanteiro(culturaPrincipalCanteiro);
     }
     // Obs.: Vamos usar Numeric Stepper(JSpinner), então esse metodo vai ter sobrecarga
 
@@ -151,7 +151,11 @@ public class SubZonaPlantio {
      * 2 se exigir polinização cruzada) e máximo de plantas da cultura principal. */
     public void setAtualizarPercentual(double novoPercentual, double tamanhoZonaPrincipalM2){
         this.subPercentualZonaPlantasCanteiro = novoPercentual;
-        this.areaDestinadaZonaPlantasCanteiroM2 = (novoPercentual / 100) * tamanhoZonaPrincipalM2;
+        this.areaDestinadaZonaPlantasCanteiroM2 = (novoPercentual / 100.0) * tamanhoZonaPrincipalM2;
+        if (this.culturaPrincipalCanteiro != null) {
+            this.quantidadeMaximaPlantasCanteiro = culturaPrincipalCanteiro.calcularCapacidadeMaxima(this.areaDestinadaZonaPlantasCanteiroM2);
+            setQuantidadeAtualPlantasCanteiro(this.quantidadeAtualPlantasCanteiro); // Reajusta se passar do novo máximo
+        }
     }
     
     // -------------------  ÁREA DESTINADA (M²)  -------------------

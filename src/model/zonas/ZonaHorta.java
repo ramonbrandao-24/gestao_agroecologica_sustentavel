@@ -128,7 +128,7 @@ public class ZonaHorta extends ZonaAgroecologica{
     
     /** Verifica se exatamente 100% da área da Horta já foi dividida em canteiros. */
     public boolean isZonaTotalmentePreenchida(){
-        if (getPercentualTotalAlocadoHorta() == 100){
+        if (Math.abs(getPercentualTotalAlocadoHorta() - 100.0) < 0.01){
             return true;
         }
         return false; // Pode ser falso por ser menor que 100 ou por ser maior

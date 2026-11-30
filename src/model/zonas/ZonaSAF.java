@@ -129,7 +129,7 @@ public class ZonaSAF extends ZonaAgroecologica{
     
     /** Verifica se exatamente 100% da área do SAF já foi dividida em talhões. */
     public boolean isZonaTotalmentePreenchida(){
-        if (getPercentualTotalAlocadoSAF() == 100){
+        if (Math.abs(getPercentualTotalAlocadoSAF() - 100.0) < 0.01){
             return true;
         }
         return false; // Pode ser falso por ser menor que 100 ou por ser maior

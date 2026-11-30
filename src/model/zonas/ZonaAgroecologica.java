@@ -15,8 +15,7 @@ public abstract class ZonaAgroecologica {
         this.terreno = terreno;
         this.tituloZona = tituloZona;
         this.descricaoZona = descricaoZona;
-        this.tamanhoZonaPercentual = terreno.getListaPercentualZonas().get(indice);
-        this.tamanhoZonaM2 = calcularAreaEmM2(tamanhoZonaPercentual, terreno.getTamanhoTerreno());
+        sincronizarComTerreno(indice);
     }
 
     // -------------------  MÉTODOS DE CÁLCULO  -------------------
