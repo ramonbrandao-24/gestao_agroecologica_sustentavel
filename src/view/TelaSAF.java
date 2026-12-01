@@ -66,7 +66,7 @@ public class TelaSAF extends JFrame {
 
         if (saf.getTamanhoZonaPercentual() <= 0 || saf.getTamanhoZonaM2() <= 0) {
             JOptionPane.showMessageDialog(null, "A Zona do Sistema Agroflorestal não está ativa neste planejamento.",
-                    "Etapa 1.4", JOptionPane.INFORMATION_MESSAGE);
+                    " ", JOptionPane.INFORMATION_MESSAGE);
             concluirSemTela(plano, aoConcluir);
             return;
         }
@@ -74,7 +74,7 @@ public class TelaSAF extends JFrame {
         ArrayList<Cultura> permitidas = saf.filtrarPreSelecao();
         if (permitidas.isEmpty()) {
             JOptionPane.showMessageDialog(null, "Nenhuma espécie agroflorestal compatível com o clima, solo e área deste terreno.",
-                    "Etapa 1.4", JOptionPane.INFORMATION_MESSAGE);
+                    " ", JOptionPane.INFORMATION_MESSAGE);
             concluirSemTela(plano, aoConcluir);
             return;
         }
@@ -89,7 +89,7 @@ public class TelaSAF extends JFrame {
 
     private TelaSAF(PlanejamentoEtapa1 plano, ArrayList<Cultura> permitidas,
                     Consumer<PlanejamentoEtapa1> aoConcluir) {
-        super("Etapa 1.4 - Sistema Agroflorestal (SAF)");
+        super("Sistema Agroflorestal (SAF)");
         this.plano = plano;
         this.saf = plano.getSaf();
         this.permitidas = permitidas;
@@ -114,7 +114,7 @@ public class TelaSAF extends JFrame {
     // -------------------  MONTAGEM DA TELA  -------------------
     private JPanel criarCabecalho() {
         JLabel titulo = new JLabel(String.format(PT_BR,
-                "ETAPA 1.4: SISTEMA AGROFLORESTAL (SAF) (Área: %,.1f m²)", saf.getTamanhoZonaM2()));
+                "SISTEMA AGROFLORESTAL (SAF) (Área: %,.1f m²)", saf.getTamanhoZonaM2()));
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
         rotuloEtapa.setFont(rotuloEtapa.getFont().deriveFont(13f));
 
