@@ -1,22 +1,17 @@
 package view;
 
 import java.awt.*;
-import java.io.IOException;
 import java.text.ParseException;
 import java.util.function.Consumer;
 import javax.swing.*;
 import model.Produtor;
 import model.Terreno;
-import model.zonas.ZonaHorta;
-import model.zonas.ZonaPiqueteAnimal;
-import model.zonas.ZonaSAF;
-import persistence.PersistenciaCSV;
 
 /**
  * Tela de cadastro (Etapa 1.1 do Exec): coleta os dados do produtor e da
- * propriedade, grava tudo em CSV e fecha a janela.
- * Os dados não se perdem: ficam salvos na pasta "dados/" e o Terreno criado
- * é devolvido por getTerrenoCadastrado() e pelo callback aoConcluir.
+ * propriedade, fecha a janela e abre a Etapa 1.2 (TelaInfos).
+ * Nada é gravado aqui: o cadastro só vira "salvo" na Etapa 1.5 (TelaHome.concluirEtapa1),
+ * assim um cadastro abandonado no meio não é confundido com uma conta já registrada.
  */
 public class TelaCadastro extends JFrame {
     private final JTextField campoNome = new JTextField(22);
@@ -32,7 +27,7 @@ public class TelaCadastro extends JFrame {
     private final JComboBox<String> comboSolo = new JComboBox<>(new String[]{
             Terreno.ARENOSO, Terreno.ARGILOSO, Terreno.PEDREGOSO, Terreno.HUMIFERO});
 
-    private final JButton botaoSalvar = new JButton("Salvar e fechar");
+    private final JButton botaoSalvar = new JButton("Continuar");
 
     private final Consumer<PlanejamentoEtapa1> aoConcluir;
     private Terreno terrenoCadastrado;
@@ -137,19 +132,6 @@ public class TelaCadastro extends JFrame {
                 (String) comboClima.getSelectedItem(),
                 (String) comboSolo.getSelectedItem()
         );
-
-        try {
-            // As zonas são criadas a partir do Terreno; os sub-planos (horta, SAF, animais) ainda estão vazios
-            PersistenciaCSV.salvarPlanejamentoCompleto(
-                    terreno,
-                    new ZonaHorta(terreno),
-                    new ZonaSAF(terreno),
-                    new ZonaPiqueteAnimal(terreno)
-            );
-        } catch (IOException ex) {
-            erro("Erro ao salvar os dados: " + ex.getMessage());
-            return; // mantém a janela aberta para não perder o que foi digitado
-        }
 
         this.terrenoCadastrado = terreno;
         dispose();

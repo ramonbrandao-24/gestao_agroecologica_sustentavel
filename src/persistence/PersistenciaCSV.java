@@ -3,6 +3,7 @@ package persistence;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import model.Produtor;
 import model.SubZonaPlantio;
 import model.Terreno;
@@ -166,5 +167,112 @@ public class PersistenciaCSV {
             throw new IOException("Erro ao interpretar valores numéricos no arquivo salvo: " + e.getMessage(), e);
         }
     }
-}
+    // -------------------  5. CARREGAR HORTA, SAF E PIQUETES  -------------------
+    /** Reconstrói a Zona de Horta (canteiros e consórcios) a partir de subzonas_plantio.csv. */
+    public static ZonaHorta carregarHorta(Terreno terreno) throws IOException {
+        ZonaHorta horta = new ZonaHorta(terreno);
+        ArrayList<Cultura> permitidas = horta.filtrarPreSelecao();
+        try {
+            for (String[] d : lerLinhasDeDados(ARQUIVO_PLANTIO, 5)) {
+                if (!"HORTA".equals(d[0])) continue;
+                Cultura principal = buscarCultura(d[1], permitidas);
+                horta.filtragemPorUsuario(permitidas.indexOf(principal));
+                int antes = horta.getSubZonasHorta().size();
+                horta.adicionarSubZonaEmHorta(horta.getCulturasSelecionadaEmHorta().indexOf(principal), Double.parseDouble(d[2]));
+                if (horta.getSubZonasHorta().size() == antes) {
+                    throw new IOException("Canteiro de " + d[1] + " inválido em " + ARQUIVO_PLANTIO + ".");
+                }
+                restaurarSubZona(horta.getSubZonasHorta().get(antes), d, permitidas);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Erro ao interpretar " + ARQUIVO_PLANTIO + ": " + e.getMessage(), e);
+        }
+        return horta;
+    }
 
+    /** Reconstrói a Zona SAF (talhões e consórcios) a partir de subzonas_plantio.csv. */
+    public static ZonaSAF carregarSAF(Terreno terreno) throws IOException {
+        ZonaSAF saf = new ZonaSAF(terreno);
+        ArrayList<Cultura> permitidas = saf.filtrarPreSelecao();
+        try {
+            for (String[] d : lerLinhasDeDados(ARQUIVO_PLANTIO, 5)) {
+                if (!"SAF".equals(d[0])) continue;
+                Cultura principal = buscarCultura(d[1], permitidas);
+                saf.filtragemPorUsuario(permitidas.indexOf(principal));
+                int antes = saf.getSubZonasSAF().size();
+                saf.adicionarSubZonaEmSAF(saf.getCulturasSelecionadaEmSAF().indexOf(principal), Double.parseDouble(d[2]));
+                if (saf.getSubZonasSAF().size() == antes) {
+                    throw new IOException("Talhão de " + d[1] + " inválido em " + ARQUIVO_PLANTIO + ".");
+                }
+                restaurarSubZona(saf.getSubZonasSAF().get(antes), d, permitidas);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Erro ao interpretar " + ARQUIVO_PLANTIO + ": " + e.getMessage(), e);
+        }
+        return saf;
+    }
+
+    /** Reconstrói a Zona de Piquetes e os lotes de animais a partir de lotes_animais.csv. */
+    public static ZonaPiqueteAnimal carregarPiquete(Terreno terreno) throws IOException {
+        ZonaPiqueteAnimal piquete = new ZonaPiqueteAnimal(terreno);
+        try {
+            for (String[] d : lerLinhasDeDados(ARQUIVO_ANIMAIS, 4)) {
+                int indice = Integer.parseInt(d[0]);
+                double percentual = Double.parseDouble(d[2]);
+                if (percentual <= 0) continue;
+
+                // Evita rejeição por erro de ponto flutuante quando a soma fecha em 100%
+                double restante = 100.0 - piquete.getPercentualTotalAlocado();
+                if (percentual > restante && percentual - restante < 0.01) {
+                    percentual = restante;
+                }
+                piquete.definirSubPercentualEspecie(indice, percentual);
+                piquete.getTamanhoSubLotesFinais().get(indice).alterarQuantidade(Integer.parseInt(d[3]));
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new IOException("Erro ao interpretar " + ARQUIVO_ANIMAIS + ": " + e.getMessage(), e);
+        }
+        return piquete;
+    }
+
+    /** Aplica a quantidade de plantas e os consórcios gravados (formato Feijão:10|Jerimum:2) a uma sub-zona recém-criada. */
+    private static void restaurarSubZona(SubZonaPlantio sub, String[] dados, ArrayList<Cultura> permitidas) throws IOException {
+        sub.setQuantidadeAtualPlantasCanteiro(Integer.parseInt(dados[3]));
+        if ("NENHUM".equals(dados[4])) return;
+
+        for (String item : dados[4].split("\\|")) {
+            String[] par = item.split(":");
+            if (par.length != 2) throw new IOException("Consórcio inválido em " + ARQUIVO_PLANTIO + ": " + item);
+            sub.getCulturasConsorciadasCanteiro().add(buscarCultura(par[0], permitidas));
+            sub.getQuantidadesConsorciadas().add(Integer.parseInt(par[1]));
+        }
+    }
+
+    private static Cultura buscarCultura(String nome, ArrayList<Cultura> catalogo) throws IOException {
+        for (Cultura cultura : catalogo) {
+            if (cultura.getNomePlanta().equalsIgnoreCase(nome)) return cultura;
+        }
+        throw new IOException("Cultura \"" + nome + "\" salva em " + ARQUIVO_PLANTIO + " não está mais disponível para este terreno.");
+    }
+
+    /** Lê um CSV (sem o cabeçalho) e devolve as linhas já separadas; arquivo ausente equivale a nenhuma linha. */
+    private static List<String[]> lerLinhasDeDados(String caminho, int colunas) throws IOException {
+        List<String[]> linhas = new ArrayList<>();
+        File arquivo = new File(caminho);
+        if (!arquivo.exists()) return linhas;
+
+        try (BufferedReader ler = new BufferedReader(new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
+            ler.readLine(); // Pula o cabeçalho
+            String linha;
+            while ((linha = ler.readLine()) != null) {
+                if (linha.isBlank()) continue;
+                String[] dados = linha.split(";", -1);
+                if (dados.length < colunas) {
+                    throw new IOException("Arquivo " + caminho + " incompleto ou corrompido.");
+                }
+                linhas.add(dados);
+            }
+        }
+        return linhas;
+    }
+}
