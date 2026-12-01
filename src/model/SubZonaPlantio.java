@@ -1,6 +1,8 @@
 package model;
 
 import java.util.ArrayList;
+
+import model.home.Alertavel;
 import model.plantas.Cultura;
 
 /**
@@ -8,7 +10,7 @@ import model.plantas.Cultura;
  * Gerencia uma cultura principal e suas plantas companheiras nas entrelinhas,
  * aplicando regras de polinização, densidade de consórcio (LER) e proteção contra alelopatia.
  */
-public class SubZonaPlantio {
+public class SubZonaPlantio implements Alertavel{
     private String nomeSubZonaPlantasCanteiro;
     private Cultura culturaPrincipalCanteiro;
     private double subPercentualZonaPlantasCanteiro;
@@ -219,5 +221,17 @@ public class SubZonaPlantio {
     /** Mostra as quantidades respectivas de cada cultura consorciada nas entrelinhas. */
     public ArrayList<Integer> getQuantidadesConsorciadas() {
         return this.quantidadesConsorciadas;
+    }
+
+    @Override
+    public boolean temAlertaAtivo() {
+        return culturaPrincipalCanteiro != null
+            && !culturaPrincipalCanteiro.getAvisoPrePlantio().isBlank();
+    }
+
+    @Override
+    public String getMensagemAlerta() {
+        if (!temAlertaAtivo()) return "";
+        return "[" + nomeSubZonaPlantasCanteiro + "] " + culturaPrincipalCanteiro.getAvisoPrePlantio();
     }
 }

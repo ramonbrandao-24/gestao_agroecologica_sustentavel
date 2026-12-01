@@ -1,6 +1,8 @@
 package model.animais;
 
-public class LoteAnimal {
+import model.home.Alertavel;
+
+public class LoteAnimal implements Alertavel {
     private EspecieAnimal especie;
     private double subPercentualZona;
     private double areaDestinadaM2;
@@ -77,5 +79,16 @@ public class LoteAnimal {
     // Retorna a quantidade atual de animais cadastrados neste lote
     public int getQuantidadeAtual(){
         return this.quantidadeAtual;
+    }
+
+    @Override
+    public boolean temAlertaAtivo() {
+        return subPercentualZona > 0 && especie != null && especie.isExigeTanque();
+    }
+
+    @Override
+    public String getMensagemAlerta() {
+        if (!temAlertaAtivo()) return "";
+        return "[Piscicultura - " + especie.getNomeEspecie() + "] Verificar oxigenação e qualidade da água do tanque.";
     }
 }
