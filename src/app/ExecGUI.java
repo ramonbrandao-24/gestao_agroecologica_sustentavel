@@ -11,9 +11,7 @@ public class ExecGUI {
         } catch (Exception ignorada) { }
 
         SwingUtilities.invokeLater(() ->
-                new TelaCadastro(terreno -> {
-                    // próximas telas (Etapa 1.2 em diante)
-                }).setVisible(true)
-        );
+                new TelaCadastro((terreno, horta) -> {
+                }).setVisible(true));
     }
 }
