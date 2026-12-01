@@ -16,6 +16,7 @@ public class SubZonaPlantio {
     private int quantidadeMinimaPlantasCanteiro;
     private int quantidadeAtualPlantasCanteiro;
     private int quantidadeMaximaPlantasCanteiro;
+    private double percentualReservaConsorcio = 50.0;
 
     // Listas de controle de consórcio nas entrelinhas
     ArrayList<Cultura> culturasPermitidasConsorcioCanteiro = new ArrayList<>();
@@ -206,6 +207,8 @@ public class SubZonaPlantio {
     public int getQuantidadeMaximaPlantasCanteiro() {
         return this.quantidadeMaximaPlantasCanteiro;
     }
+
+    public double getPercentualReservaConsorcio() { return percentualReservaConsorcio; }
 
     // -------------------  LISTAS DE CONSÓRCIO NAS ENTRELINHAS  -------------------
     /** Mostra a lista de culturas companheiras escolhidas para as entrelinhas. */
