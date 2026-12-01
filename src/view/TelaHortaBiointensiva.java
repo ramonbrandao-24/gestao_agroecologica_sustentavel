@@ -4,7 +4,7 @@ import java.awt.*;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Locale;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import model.SubZonaPlantio;
@@ -17,7 +17,7 @@ import model.zonas.ZonaHorta;
  *  Parte A: escolha das culturas;
  *  Parte B/C: divisão da área em canteiros (a soma precisa fechar 100%) e quantidade de plantas;
  *  Parte D: consórcio de plantas companheiras nas entrelinhas de cada canteiro.
- * Ao concluir, fecha a janela e entrega o Terreno e a ZonaHorta preenchida ao callback.
+ * Ao concluir, fecha a janela e abre a TelaSAF (próxima etapa).
  */
 public class TelaHortaBiointensiva extends JFrame {
     private static final Locale PT_BR = Locale.of("pt", "BR");
@@ -25,10 +25,10 @@ public class TelaHortaBiointensiva extends JFrame {
     private static final String CARTAO_CANTEIROS = "canteiros";
     private static final String CARTAO_CONSORCIO = "consorcio";
 
-    private final Terreno terreno;
+    private final PlanejamentoEtapa1 plano;
     private final ZonaHorta horta;
     private final ArrayList<Cultura> permitidas;
-    private final BiConsumer<Terreno, ZonaHorta> aoConcluir;
+    private final Consumer<PlanejamentoEtapa1> aoConcluir;
 
     private final CardLayout cartoes = new CardLayout();
     private final JPanel painelCartoes = new JPanel(cartoes);
@@ -60,13 +60,15 @@ public class TelaHortaBiointensiva extends JFrame {
      * Abre a tela da horta. Se a zona estiver desabilitada (0%) ou nenhuma cultura for
      * compatível com o clima/área, avisa o produtor e segue direto para o callback.
      */
-    public static void abrir(Terreno terreno, BiConsumer<Terreno, ZonaHorta> aoConcluir) {
+    public static void abrir(Terreno terreno, Consumer<PlanejamentoEtapa1> aoConcluir) {
+        PlanejamentoEtapa1 plano = new PlanejamentoEtapa1(terreno);
         ZonaHorta horta = new ZonaHorta(terreno);
+        plano.setHorta(horta);
 
         if (horta.getTamanhoZonaPercentual() <= 0 || horta.getTamanhoZonaM2() <= 0) {
             JOptionPane.showMessageDialog(null, "A Zona de Horta não está ativa neste planejamento.",
                     "Etapa 1.4", JOptionPane.INFORMATION_MESSAGE);
-            concluirSemTela(terreno, horta, aoConcluir);
+            concluirSemTela(plano, aoConcluir);
             return;
         }
 
@@ -74,24 +76,23 @@ public class TelaHortaBiointensiva extends JFrame {
         if (permitidas.isEmpty()) {
             JOptionPane.showMessageDialog(null, "Nenhuma hortaliça compatível com o clima/área desta horta.",
                     "Etapa 1.4", JOptionPane.INFORMATION_MESSAGE);
-            concluirSemTela(terreno, horta, aoConcluir);
+            concluirSemTela(plano, aoConcluir);
             return;
         }
 
-        new TelaHortaBiointensiva(terreno, horta, permitidas, aoConcluir).setVisible(true);
+        new TelaHortaBiointensiva(plano, permitidas, aoConcluir).setVisible(true);
     }
 
-    private static void concluirSemTela(Terreno terreno, ZonaHorta horta, BiConsumer<Terreno, ZonaHorta> aoConcluir) {
-        if (aoConcluir != null) {
-            aoConcluir.accept(terreno, horta);
-        }
+    /** Segue para a próxima etapa (TelaSAF). */
+    private static void concluirSemTela(PlanejamentoEtapa1 plano, Consumer<PlanejamentoEtapa1> aoConcluir) {
+        TelaSAF.abrir(plano, aoConcluir);
     }
 
-    private TelaHortaBiointensiva(Terreno terreno, ZonaHorta horta, ArrayList<Cultura> permitidas,
-                                  BiConsumer<Terreno, ZonaHorta> aoConcluir) {
-        super("Horta Biointensiva e Medicinal");
-        this.terreno = terreno;
-        this.horta = horta;
+    private TelaHortaBiointensiva(PlanejamentoEtapa1 plano, ArrayList<Cultura> permitidas,
+                                  Consumer<PlanejamentoEtapa1> aoConcluir) {
+        super("Etapa 1.4 - Horta Biointensiva e Medicinal");
+        this.plano = plano;
+        this.horta = plano.getHorta();
         this.permitidas = permitidas;
         this.aoConcluir = aoConcluir;
 
@@ -114,7 +115,7 @@ public class TelaHortaBiointensiva extends JFrame {
     // -------------------  MONTAGEM DA TELA  -------------------
     private JPanel criarCabecalho() {
         JLabel titulo = new JLabel(String.format(PT_BR,
-                "HORTA BIOINTENSIVA E MEDICINAL (Área: %,.1f m²)", horta.getTamanhoZonaM2()));
+                "ETAPA 1.4: HORTA BIOINTENSIVA E MEDICINAL (Área: %,.1f m²)", horta.getTamanhoZonaM2()));
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
         rotuloEtapa.setFont(rotuloEtapa.getFont().deriveFont(13f));
 
@@ -135,13 +136,13 @@ public class TelaHortaBiointensiva extends JFrame {
     private void atualizarRotuloEtapa() {
         switch (etapaAtual) {
             case 0:
-                rotuloEtapa.setText("Selecione as culturas que deseja plantar na horta.");
+                rotuloEtapa.setText("Parte A — Selecione as culturas que deseja plantar na horta.");
                 break;
             case 1:
-                rotuloEtapa.setText("Divida a área da horta em canteiros (a soma deve fechar 100%).");
+                rotuloEtapa.setText("Parte B/C — Divida a área da horta em canteiros (a soma deve fechar 100%).");
                 break;
             default:
-                rotuloEtapa.setText("Consórcio de plantas companheiras nas entrelinhas.");
+                rotuloEtapa.setText("Parte D — Consórcio de plantas companheiras nas entrelinhas.");
                 break;
         }
     }
@@ -328,6 +329,12 @@ public class TelaHortaBiointensiva extends JFrame {
             LinhaCanteiro linha = linhas.get(i);
             double percentual = linha.getPercentual();
             if (percentual <= 0) continue;
+
+            // Evita rejeição por erro de ponto flutuante quando a soma fecha em 100%
+            double restante = 100.0 - horta.getPercentualTotalAlocadoHorta();
+            if (percentual > restante && percentual - restante < 0.01) {
+                percentual = restante;
+            }
 
             int antes = horta.getSubZonasHorta().size();
             horta.adicionarSubZonaEmHorta(i, percentual);
@@ -559,7 +566,7 @@ public class TelaHortaBiointensiva extends JFrame {
 
     private void concluir() {
         dispose();
-        concluirSemTela(terreno, horta, aoConcluir);
+        concluirSemTela(plano, aoConcluir);
     }
 
     private void erro(String mensagem) {

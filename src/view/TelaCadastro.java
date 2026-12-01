@@ -3,7 +3,7 @@ package view;
 import java.awt.*;
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javax.swing.*;
 import model.Produtor;
 import model.Terreno;
@@ -34,16 +34,16 @@ public class TelaCadastro extends JFrame {
 
     private final JButton botaoSalvar = new JButton("Salvar e fechar");
 
-    private final BiConsumer<Terreno, ZonaHorta> aoConcluir;
+    private final Consumer<PlanejamentoEtapa1> aoConcluir;
     private Terreno terrenoCadastrado;
 
     public TelaCadastro() {
         this(null);
     }
 
-    /** @param aoConcluir chamado ao final da etapa da horta, com o Terreno e a ZonaHorta preenchida (pode ser null). */
-    public TelaCadastro(BiConsumer<Terreno, ZonaHorta> aoConcluir) {
-        super("Cadastro do Produtor");
+    /** @param aoConcluir chamado ao final da etapa da horta, com o PlanejamentoEtapa1 (terreno, horta, SAF e piquetes) preenchido (pode ser null). */
+    public TelaCadastro(Consumer<PlanejamentoEtapa1> aoConcluir) {
+        super("Primeiro Acesso - Cadastro do Produtor");
         this.aoConcluir = aoConcluir;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));

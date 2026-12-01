@@ -2,7 +2,7 @@ package view;
 
 import java.awt.*;
 import java.util.Locale;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javax.swing.*;
 import model.Terreno;
 import model.zonas.*;
@@ -17,15 +17,15 @@ public class TelaInfos extends JFrame {
     private static final Locale PT_BR = Locale.of("pt", "BR");
 
     private final Terreno terreno;
-    private final BiConsumer<Terreno, ZonaHorta> aoConcluir;
+    private final Consumer<PlanejamentoEtapa1> aoConcluir;
 
     public TelaInfos(Terreno terreno) {
         this(terreno, null);
     }
 
     /** @param aoConcluir repassado à etapa da horta; chamado quando ela terminar (pode ser null). */
-    public TelaInfos(Terreno terreno, BiConsumer<Terreno, ZonaHorta> aoConcluir) {
-        super("INFORMAÇÕES");
+    public TelaInfos(Terreno terreno, Consumer<PlanejamentoEtapa1> aoConcluir) {
+        super("Etapa 1.2 - Entenda as 5 Zonas Agroecológicas");
         this.terreno = terreno;
         this.aoConcluir = aoConcluir;
 

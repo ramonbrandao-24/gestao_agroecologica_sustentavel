@@ -11,7 +11,7 @@ public class ExecGUI {
         } catch (Exception ignorada) { }
 
         SwingUtilities.invokeLater(() ->
-                new TelaCadastro((terreno, horta) -> {
+                new TelaCadastro((plano) -> {
                 }).setVisible(true));
     }
 }
