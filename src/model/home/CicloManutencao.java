@@ -1,7 +1,6 @@
 package model.home;
 
 import java.util.ArrayList;
-import model.home.Alertavel;
 import model.Terreno;
 import model.animais.LoteAnimal;
 import model.zonas.ZonaHorta;
