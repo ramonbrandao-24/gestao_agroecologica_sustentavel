@@ -4,10 +4,10 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import model.Produtor;
-import model.Terreno;
 import model.SubZonaPlantio;
+import model.Terreno;
 import model.animais.LoteAnimal;
-import model.plantas.*;
+import model.plantas.Cultura;
 import model.zonas.*;
 
 /**
@@ -24,6 +24,12 @@ public class PersistenciaCSV {
     public static boolean existeCadastroSalvo(){
         File arquivo = new File(ARQUIVO_PROPRIEDADE);
         return arquivo.exists() && arquivo.length() > 0;
+    }
+
+    /** Remove ou substitui ponto e vírgula em campos de texto livre para não quebrar colunas CSV. */
+    private static String sanitizarCSV(String texto) {
+        if (texto == null) return "";
+        return texto.replace(";", ",").trim();
     }
 
     /** Grava todos os dados da Etapa 1 nos arquivos CSV correspondentes. */
@@ -48,10 +54,10 @@ public class PersistenciaCSV {
             escrever.newLine();
 
             escrever.write(String.format("%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s;%s",
-                produtor.getNomeCompleto(),
-                produtor.getDocumentoProprietario(),
-                produtor.getObjetivoTerreno(),
-                terreno.getMunicipio(),
+                sanitizarCSV(produtor.getNomeCompleto()),
+                sanitizarCSV(produtor.getDocumentoProprietario()),
+                sanitizarCSV(produtor.getObjetivoTerreno()),
+                sanitizarCSV(terreno.getMunicipio()),
                 terreno.getTamanhoTerreno(),
                 terreno.getClimaRegiao(),
                 terreno.getTipoSolo(),
@@ -130,6 +136,10 @@ public class PersistenciaCSV {
             if (linha == null || linha.isBlank()) return null;
 
             String[] dados = linha.split(";");
+            if (dados.length < 12) {
+                throw new IOException("Arquivo propriedade.csv incompleto ou corrompido.");
+            }
+
             Produtor produtor = new Produtor(
                 dados[0],                        // nomeCompleto
                 dados[1],                        // documento
@@ -152,6 +162,8 @@ public class PersistenciaCSV {
                 Double.parseDouble(dados[11])    // percPreservacao
             );
             return terreno;
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Erro ao interpretar valores numéricos no arquivo salvo: " + e.getMessage(), e);
         }
     }
 }
