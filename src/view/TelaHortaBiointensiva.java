@@ -90,7 +90,7 @@ public class TelaHortaBiointensiva extends JFrame {
 
     private TelaHortaBiointensiva(PlanejamentoEtapa1 plano, ArrayList<Cultura> permitidas,
                                   Consumer<PlanejamentoEtapa1> aoConcluir) {
-        super("Etapa 1.4 - Horta Biointensiva e Medicinal");
+        super("Horta Biointensiva e Medicinal");
         this.plano = plano;
         this.horta = plano.getHorta();
         this.permitidas = permitidas;
@@ -115,7 +115,7 @@ public class TelaHortaBiointensiva extends JFrame {
     // -------------------  MONTAGEM DA TELA  -------------------
     private JPanel criarCabecalho() {
         JLabel titulo = new JLabel(String.format(PT_BR,
-                "ETAPA 1.4: HORTA BIOINTENSIVA E MEDICINAL (Área: %,.1f m²)", horta.getTamanhoZonaM2()));
+                "HORTA BIOINTENSIVA E MEDICINAL (Área: %,.1f m²)", horta.getTamanhoZonaM2()));
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
         rotuloEtapa.setFont(rotuloEtapa.getFont().deriveFont(13f));
 
@@ -136,13 +136,13 @@ public class TelaHortaBiointensiva extends JFrame {
     private void atualizarRotuloEtapa() {
         switch (etapaAtual) {
             case 0:
-                rotuloEtapa.setText("Parte A — Selecione as culturas que deseja plantar na horta.");
+                rotuloEtapa.setText("Selecione as culturas que deseja plantar na horta.");
                 break;
             case 1:
-                rotuloEtapa.setText("Parte B/C — Divida a área da horta em canteiros (a soma deve fechar 100%).");
+                rotuloEtapa.setText("Divida a área da horta em canteiros (a soma deve fechar 100%).");
                 break;
             default:
-                rotuloEtapa.setText("Parte D — Consórcio de plantas companheiras nas entrelinhas.");
+                rotuloEtapa.setText("Consórcio de plantas companheiras nas entrelinhas.");
                 break;
         }
     }

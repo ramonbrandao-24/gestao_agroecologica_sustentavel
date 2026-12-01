@@ -63,7 +63,7 @@ public class JanelaPiqueteAnimal extends JFrame {
     }
 
     private JanelaPiqueteAnimal(PlanejamentoEtapa1 plano, Consumer<PlanejamentoEtapa1> aoConcluir) {
-        super("Etapa 1.3 - Piquetes e Integração Animal");
+        super("Piquetes e Integração Animal");
         this.plano = plano;
         this.piquete = plano.getPiquete();
         this.aoConcluir = aoConcluir;
@@ -83,7 +83,7 @@ public class JanelaPiqueteAnimal extends JFrame {
     // -------------------  MONTAGEM DA TELA  -------------------
     private JPanel criarCabecalho() {
         JLabel titulo = new JLabel(String.format(PT_BR,
-                "ETAPA 1.3: PIQUETES E INTEGRAÇÃO ANIMAL (Área: %,.1f m²)", piquete.getTamanhoZonaM2()));
+                "PIQUETES E INTEGRAÇÃO ANIMAL (Área: %,.1f m²)", piquete.getTamanhoZonaM2()));
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
         JLabel instrucao = new JLabel("Divida a zona entre as espécies (a soma deve fechar 100%) e defina a quantidade inicial de animais.");
 

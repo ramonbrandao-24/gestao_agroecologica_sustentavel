@@ -25,7 +25,7 @@ public class TelaInfos extends JFrame {
 
     /** @param aoConcluir repassado à etapa da horta; chamado quando ela terminar (pode ser null). */
     public TelaInfos(Terreno terreno, Consumer<PlanejamentoEtapa1> aoConcluir) {
-        super("Etapa 1.2 - Entenda as 5 Zonas Agroecológicas");
+        super("Entenda as 5 Zonas Agroecológicas");
         this.terreno = terreno;
         this.aoConcluir = aoConcluir;
 
