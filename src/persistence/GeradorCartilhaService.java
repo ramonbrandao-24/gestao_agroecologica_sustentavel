@@ -14,13 +14,10 @@ import model.plantas.Cultura;
 import model.zonas.*;
 
 /**
- * Gera a Cartilha Agroecológica Personalizada em formato Markdown (.md)
- * estruturada
+ * Gera a Cartilha Agroecológica Personalizada em formato Markdown (.md) estruturada
  * conforme as diretrizes de numeração progressiva (ABNT NBR 6024) e referências
- * técnicas (ABNT NBR 6023).
- */
+ * técnicas (ABNT NBR 6023). */
 public class GeradorCartilhaService {
-
         public static String gerarCartilhaPersonalizada(
                         Terreno terreno,
                         ZonaHorta horta,
@@ -36,80 +33,58 @@ public class GeradorCartilhaService {
 
                 Locale ptBR = Locale.of("pt", "BR"); // Define o padrão brasileiro para formatar números
                 Produtor produtor = terreno.getProdutor();
-                String nomeLimpo = produtor.getNomeCompleto().trim().replaceAll("[^a-zA-Z0-9]", "_");
-                String caminhoArquivo = "dados/Cartilha_Agroecologica_" + nomeLimpo + ".md";
+                String nomeLimpo = produtor.getNomeCompleto().trim().replaceAll("[^\\p{L}0-9]+", "_");
+                String caminhoArquivo = "dados/Plano_Agroecologico_" + nomeLimpo + ".md";
                 String dataHoraAtual = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm"));
 
                 try (BufferedWriter escrever = new BufferedWriter(
                                 new OutputStreamWriter(new FileOutputStream(caminhoArquivo), StandardCharsets.UTF_8))) {
 
-                        // ------------------- CAPA IDÊNTICA AO MODELO (PÁGINA 1 ISOLADA)
-                        // -------------------
+                        // ------------------- CAPA IDÊNTICA AO MODELO (PÁGINA 1 ISOLADA) -------------------
                         int anoAtual = LocalDateTime.now().getYear();
 
-                        escrever.write(
-                                        "<div style=\"display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; height: 95vh; padding: 30px 20px; page-break-after: always;\">\n\n");
+                        escrever.write("<div style=\"display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; height: 95vh; padding: 30px 20px; page-break-after: always;\">\n\n");
 
-                        // 1. Espaçador invisível no topo para manter o título no centro vertical da
-                        // folha
+                        // 1. Espaçador invisível no topo para manter o título no centro vertical dafolha
                         escrever.write("  <div></div>\n\n");
 
                         // 2. Bloco Central (Título + Subtítulo + Nome do Produtor)
                         escrever.write("  <div>\n");
-                        escrever.write(
-                                        "    <h2 style=\"border-bottom: none; font-size: 16pt; margin: 0; letter-spacing: 0.5px;\">SISTEMA DE GESTÃO AGROECOLÓGICA E SUSTENTÁVEL</h2>\n");
-                        escrever.write(
-                                        "    <p style=\"font-size: 11pt; margin: 6px 0 35px 0;\">Relatório Técnico de Planejamento Produtivo e Zoneamento Ambiental</p>\n");
-                        escrever.write("    <p style=\"font-size: 10pt; font-weight: bold; margin: 0;\">"
-                                        + produtor.getNomeCompleto().toUpperCase() + "</p>\n");
+                        escrever.write("    <h2 style=\"border-bottom: none; font-size: 16pt; margin: 0; letter-spacing: 0.5px;\">SISTEMA DE GESTÃO AGROECOLÓGICA E SUSTENTÁVEL</h2>\n");
+                        escrever.write("    <p style=\"font-size: 11pt; margin: 6px 0 35px 0;\">Relatório Técnico de Planejamento Produtivo e Zoneamento Ambiental</p>\n");
+                        escrever.write("    <p style=\"font-size: 10pt; font-weight: bold; margin: 0;\">" + produtor.getNomeCompleto().toUpperCase() + "</p>\n");
                         escrever.write("  </div>\n\n");
 
                         // 3. Rodapé da Capa (Localidade e Ano)
                         escrever.write("  <div>\n");
-                        escrever.write("    <p style=\"font-size: 10pt; font-weight: bold; margin: 0;\">"
-                                        + terreno.getMunicipio().toUpperCase() + "</p>\n");
-                        escrever.write(
-                                        "    <p style=\"font-size: 10pt; font-weight: bold; margin: 2px 0 0 0;\">"
-                                                        + anoAtual + "</p>\n");
+                        escrever.write("    <p style=\"font-size: 10pt; font-weight: bold; margin: 0;\">" + terreno.getMunicipio().toUpperCase() + "</p>\n");
+                        escrever.write("    <p style=\"font-size: 10pt; font-weight: bold; margin: 2px 0 0 0;\">" + anoAtual + "</p>\n");
                         escrever.write("  </div>\n\n");
-
                         escrever.write("</div>\n\n");
                         // ------------------- FIM DA CAPA -------------------
 
-                        // ------------------- CABEÇALHO E FICHA TÉCNICA (INÍCIO DA PÁGINA 2)
-                        // -------------------
+                        // ------------------- CABEÇALHO E FICHA TÉCNICA (INÍCIO DA PÁGINA 2) -------------------------
                         escrever.write("<div>\n\n");
-
                         // 1. Título Principal e Data de Emissão
-                        escrever.write(
-                                        "  <h2 style=\"border-bottom: none; font-size: 16pt; margin: 0; letter-spacing: 0.5px;\">CARTILHA TÉCNICA DE PLANEJAMENTO AGROECOLÓGICO E SUSTENTÁVEL</h2>\n");
-                        escrever.write("  <p style=\"font-size: 10pt; margin: 4px 0 24px 0;\"><strong>Emissão:</strong> "
-                                        + dataHoraAtual + "</p>\n\n");
+                        escrever.write("  <h2 style=\"border-bottom: none; font-size: 16pt; margin: 0; letter-spacing: 0.5px;\">CARTILHA TÉCNICA DE PLANEJAMENTO AGROECOLÓGICO E SUSTENTÁVEL</h2>\n");
+                        escrever.write("  <p style=\"font-size: 10pt; margin: 4px 0 24px 0;\"><strong>Emissão:</strong> " + dataHoraAtual + "</p>\n\n");
 
                         // 2. Bloco: Dados Pessoais (Subtítulo centralizado + 2 colunas alinhadas)
-                        escrever.write(
-                                        "  <p style=\"text-align: center; font-size: 11pt; font-weight: bold; margin: 0 0 8px 0;\">Dados Pessoais</p>\n");
-                        escrever.write(
-                                        "  <div style=\"display: flex; justify-content: space-between; font-size: 10pt; line-height: 1.6; margin-bottom: 22px;\">\n");
+                        escrever.write("  <p style=\"text-align: center; font-size: 11pt; font-weight: bold; margin: 0 0 8px 0;\">Dados Pessoais</p>\n");
+                        escrever.write("  <div style=\"display: flex; justify-content: space-between; font-size: 10pt; line-height: 1.6; margin-bottom: 22px;\">\n");
                         escrever.write("    <div>\n");
-                        escrever.write("      <div><strong>Produtor(a):</strong> " + produtor.getNomeCompleto()
-                                        + "</div>\n");
-                        escrever.write(
-                                        "      <div><strong>Documento:</strong> " + produtor.getDocumentoProprietario()
-                                                        + "</div>\n");
-                        escrever.write("      <div><strong>Objetivo:</strong> " + produtor.getObjetivoTerreno()
-                                        + "</div>\n");
+                        escrever.write("      <div><strong>Produtor(a):</strong> " + produtor.getNomeCompleto() + "</div>\n");
+                        escrever.write("      <div><strong>Documento:</strong> " + produtor.getDocumentoProprietario() + "</div>\n");
+                        escrever.write("      <div><strong>Objetivo:</strong> " + produtor.getObjetivoTerreno() + "</div>\n");
                         escrever.write("    </div>\n");
                         escrever.write("    <div style=\"text-align: right;\">\n");
-                        escrever.write("      <div><strong>Localidade:</strong> " + terreno.getMunicipio()
-                                        + "</div>\n");
+                        escrever.write("      <div><strong>Localidade:</strong> " + terreno.getMunicipio() + "</div>\n");
                         escrever.write("    </div>\n");
                         escrever.write("  </div>\n\n");
 
                         // 3. Bloco: Dados da Propriedade (Subtítulo centralizado + 3 colunas
                         // distribuídas)
-                        escrever.write(
-                                        "  <p style=\"text-align: center; font-size: 11pt; font-weight: bold; margin: 0 0 8px 0;\">Dados da Propriedade</p>\n");
+                        escrever.write("  <p style=\"text-align: center; font-size: 11pt; font-weight: bold; margin: 0 0 8px 0;\">Dados da Propriedade</p>\n");
                         escrever.write(String.format(ptBR,
                                         "  <div style=\"display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 18px;\">\n"
                                                         +
@@ -124,8 +99,7 @@ public class GeradorCartilhaService {
                         // ------------------- FIM DO CABEÇALHO -------------------
 
                         // 1 SEÇÃO PRIMÁRIA
-                        escrever.write(
-                                        "<h2 style=\"border-bottom: none; margin-top: 10px;\">1. DIAGNÓSTICO DO PORTE DA PROPRIEDADE</h2>\n\n");
+                        escrever.write("<h2 style=\"border-bottom: none; margin-top: 10px;\">1. DIAGNÓSTICO DO PORTE DA PROPRIEDADE</h2>\n\n");
                         String[] linhasPorte = terreno.getInformacoesPorteTerreno().split("\n");
                         for (String linha : linhasPorte) {
                                 String[] partes = linha.split(": ", 2);
@@ -162,18 +136,13 @@ public class GeradorCartilhaService {
                         escrever.write("---\n\n");
 
                         // 3 SEÇÃO PRIMÁRIA
-                        escrever.write(
-                                        "<h2 style=\"border-bottom: none; margin-top: 10px;\">3. GUIA PRÁTICO DE CULTIVO, ESPAÇAMENTO E CONSÓRCIOS</h2>\n\n");
+                        escrever.write("<h2 style=\"border-bottom: none; margin-top: 10px;\">3. GUIA PRÁTICO DE CULTIVO, ESPAÇAMENTO E CONSÓRCIOS</h2>\n\n");
                         if (horta != null && !horta.getSubZonasHorta().isEmpty()) {
-                                escrever.write(String.format(ptBR,
-                                                "<h3 style=\"border-bottom: none;\">3.1 Zona 1: Horta Biointensiva e Medicinal (%,.1f m²)</h3>\n\n",
-                                                horta.getTamanhoZonaM2()));
+                                escrever.write(String.format(ptBR, "<h3 style=\"border-bottom: none;\">3.1 Zona 1: Horta Biointensiva e Medicinal (%,.1f m²)</h3>\n\n", horta.getTamanhoZonaM2()));
                                 escreverSubZonas(escrever, horta.getSubZonasHorta(), "3.1", "Canteiro", ptBR);
                         }
                         if (saf != null && !saf.getSubZonasSAF().isEmpty()) {
-                                escrever.write(String.format(ptBR,
-                                                "<h3 style=\"border-bottom: none;\">3.2 Zona 2: Sistema Agroflorestal — SAF (%,.1f m²)</h3>\n\n",
-                                                saf.getTamanhoZonaM2()));
+                                escrever.write(String.format(ptBR, "<h3 style=\"border-bottom: none;\">3.2 Zona 2: Sistema Agroflorestal — SAF (%,.1f m²)</h3>\n\n", saf.getTamanhoZonaM2()));
                                 escreverSubZonas(escrever, saf.getSubZonasSAF(), "3.2", "Talhão", ptBR);
                         }
                         escrever.write("---\n\n");
@@ -245,12 +214,12 @@ public class GeradorCartilhaService {
                         escrever.write("\n---\n\n");
 
                         // 7 SEÇÃO PRIMÁRIA (REFERÊNCIAS NBR 6023)
-                        escrever.write("<h2 style=\"border-bottom: none; margin-top: 10px;\">7. REFERÊNCIAS TÉCNICAS</h2>\n\n");
-                        escrever.write(
-                                        "PEREIRA FILHO, I. A.; RAMALHO, M. A. P.; CRUZ, J. C. **Consórcio milho-feijão**. Sete Lagoas: Embrapa Milho e Sorgo, 2000.\n\n");
-                        escrever.write(
-                                        "WILLEY, R. W. Intercropping — Its Importance and Research Needs. Part 1. Competition and Yield Advantages. **Field Crop Abstracts**, v. 32, p. 1-10, 1979.\n\n");
-                        escrever.write("---\n\n");
+                        // escrever.write("<h2 style=\"border-bottom: none; margin-top: 10px;\">7. REFERÊNCIAS TÉCNICAS</h2>\n\n");
+                        // escrever.write(
+                        //                 "PEREIRA FILHO, I. A.; RAMALHO, M. A. P.; CRUZ, J. C. **Consórcio milho-feijão**. Sete Lagoas: Embrapa Milho e Sorgo, 2000.\n\n");
+                        // escrever.write(
+                        //                 "WILLEY, R. W. Intercropping — Its Importance and Research Needs. Part 1. Competition and Yield Advantages. **Field Crop Abstracts**, v. 32, p. 1-10, 1979.\n\n");
+                        // escrever.write("---\n\n");
 
                         // NOTA TÉCNICA FINAL
                         escrever.write(
